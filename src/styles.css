@@ -1,0 +1,235 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ground: #000;
+  --well: #181816;
+  --panel: #1f201c;
+  --rule: #30312b;
+  --rule-strong: #46463e;
+  --bone: #f0f1e9;
+  --dim: #a0a196;
+  --faint: #88897f;
+  --lemon: #fbffc9;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--dim);
+  font-family: Satoshi, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  border-radius: 0 !important;
+}
+
+::selection {
+  background: var(--lemon);
+  color: #000;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  color: var(--bone);
+}
+
+:focus-visible {
+  outline: 1px solid var(--lemon);
+  outline-offset: 2px;
+}
+
+/* thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .hairline {
+    @apply grid gap-px border border-rule bg-rule;
+  }
+  .hairline > * {
+    @apply bg-ground;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 whitespace-nowrap border border-rule-strong px-1.5 font-mono text-[11px] leading-[18px] text-dim;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.08em] text-faint;
+  }
+  .btn-secondary {
+    @apply inline-flex h-8 items-center gap-2 border border-rule-strong px-3 text-[13px] text-dim transition-colors duration-200 ease-out hover:border-faint hover:text-bone disabled:opacity-50;
+  }
+}
+
+.hatch {
+  background-color: var(--ground);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--rule) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+.strike {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(160, 161, 150, 0.55) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes xr-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-square {
+  animation: xr-pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes xr-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+.sweep {
+  animation: xr-sweep 1.1s var(--ease) infinite;
+}
+
+@keyframes xr-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret {
+  animation: xr-caret 1.1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-square,
+  .sweep,
+  .caret {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* ---------- spotlight: a lemon outline that breathes twice ---------- */
+@keyframes xr-spot {
+  0% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0), 0 0 0 0 rgba(251, 255, 201, 0); }
+  20% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 1), 0 0 0 5px rgba(251, 255, 201, 0.14); }
+  50% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0.55), 0 0 0 2px rgba(251, 255, 201, 0.04); }
+  70% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 1), 0 0 0 5px rgba(251, 255, 201, 0.14); }
+  100% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0.0), 0 0 0 0 rgba(251, 255, 201, 0); }
+}
+.spotlight {
+  animation: xr-spot 2.6s var(--ease) both;
+}
+.spotlight-outline {
+  outline: 1px solid rgba(251, 255, 201, 0.9);
+  outline-offset: 3px;
+  animation: xr-spot 2.6s var(--ease) both;
+}
+
+/* moving hatch while free space is changing */
+@keyframes xr-hatch {
+  from { background-position: 0 0; }
+  to { background-position: 17px 0; }
+}
+.hatch-move {
+  animation: xr-hatch 0.6s linear infinite;
+}
+
+/* "nothing changed here" shimmer */
+@keyframes xr-shimmer {
+  0% { transform: translateX(-100%); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(251, 255, 201, 0.08) 50%, transparent 70%);
+  animation: xr-shimmer 1.6s var(--ease) 0.4s 2 both;
+}
+
+/* camera flash for FPI rows */
+@keyframes xr-flash {
+  0% { background-color: rgba(255, 255, 255, 0.9); }
+  25% { background-color: rgba(251, 255, 201, 0.45); }
+  100% { background-color: rgba(251, 255, 201, 0); }
+}
+.camera-flash {
+  animation: xr-flash 0.9s var(--ease) both;
+}
+
+/* ambient dot grid behind the right column */
+@keyframes xr-drift {
+  from { background-position: 0 0; }
+  to { background-position: 24px 24px; }
+}
+.dotgrid {
+  background-image: radial-gradient(rgba(240, 241, 233, 0.07) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  animation: xr-drift 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight,
+  .spotlight-outline,
+  .hatch-move,
+  .shimmer::after,
+  .camera-flash,
+  .dotgrid {
+    animation: none !important;
+  }
+}
+
+@keyframes xr-type {
+  from { width: 0; }
+  to { width: var(--n); }
+}
+
+.spotlight,
+.spotlight-outline {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight {
+    box-shadow: 0 0 0 1px var(--lemon);
+  }
+}

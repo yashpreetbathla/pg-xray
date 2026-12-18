@@ -1,0 +1,429 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MotionConfig, useReducedMotion } from "framer-motion";
+import type { Preset, RunResult, Snapshot } from "@shared/types";
+import { api } from "./api";
+import { diffSnapshots, itemKey } from "./lib/diff";
+import { HoverProvider } from "./lib/hover";
+import { LESSONS, lessonForPreset, type RegionId } from "./lib/lessons";
+import { narrate } from "./lib/narrate";
+import { STAGE_DEFAULT, StageProvider, T, type Stage } from "./lib/stage";
+import { TopBar } from "./components/TopBar";
+import { Console } from "./components/Console";
+import { Presets } from "./components/Presets";
+import { Narrator } from "./components/Narrator";
+import { WalStream } from "./components/WalStream";
+import { ResultTable } from "./components/ResultTable";
+import { StatsStrip } from "./components/StatsStrip";
+import { HeapPageView } from "./components/HeapPageView";
+import { IndexStrip } from "./components/IndexStrip";
+import { EmptyState } from "./components/EmptyState";
+import { Section } from "./components/Section";
+import { LessonCard } from "./components/LessonCard";
+import { ModeToggle, type Mode } from "./components/ModeToggle";
+import { Flights } from "./components/Flights";
+import { HoverLink } from "./components/HoverLink";
+import { Term } from "./components/Term";
+
+const LS_MODE = "pgxray.mode";
+const LS_LESSON = "pgxray.lesson";
+
+const readLS = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const writeLS = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* private mode */
+  }
+};
+
+const VACUUM_RE = /^Heap2\/(VACUUM|PRUNE_VACUUM)/;
+
+export default function App() {
+  const reduce = !!useReducedMotion();
+
+  // ---- data ----
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [base, setBase] = useState<Snapshot | null>(null); // previous snapshot for diffing
+  const [lastRun, setLastRun] = useState<RunResult | null>(null);
+  const [presets, setPresets] = useState<Preset[]>([]);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
+
+  // ---- ui ----
+  const [mode, setModeState] = useState<Mode>(() => (readLS(LS_MODE) === "free" ? "free" : "tour"));
+  const [lessonIdx, setLessonIdx] = useState(() => {
+    const n = Number(readLS(LS_LESSON));
+    return Number.isInteger(n) && n >= 0 && n < LESSONS.length ? n : 0;
+  });
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [completed, setCompleted] = useState<Set<number>>(new Set());
+  const [sql, setSql] = useState("UPDATE users SET score = score + 1 WHERE id = 1;");
+  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [indexOpen, setIndexOpen] = useState(true);
+
+  // ---- choreography ----
+  const [seq, setSeq] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const [spot, setSpot] = useState<Set<RegionId>>(new Set());
+  const timers = useRef<number[]>([]);
+  const origin = useRef<HTMLElement | null>(null);
+
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    writeLS(LS_MODE, m);
+  };
+
+  // ---- loading / reconnecting ----
+  const load = useCallback(async () => {
+    try {
+      const [snap, pre] = await Promise.all([api.snapshot(), api.presets()]);
+      setSnapshot(snap);
+      setPresets(pre);
+      setOnline(true);
+      setLoadError(null);
+    } catch (e) {
+      setOnline(false);
+      setLoadError(e instanceof Error ? e.message : String(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (online !== false) return;
+    const t = window.setInterval(load, 3000);
+    return () => window.clearInterval(t);
+  }, [online, load]);
+
+  // index section default per lesson
+  useEffect(() => {
+    if (mode === "tour") setIndexOpen(LESSONS[lessonIdx].aboutIndexes);
+    else setIndexOpen(true);
+  }, [mode, lessonIdx]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // ---- run ----
+  const run = useCallback(
+    async (text: string, presetId: string | null): Promise<RunResult | null> => {
+      if (!text.trim()) return null;
+      const a = document.activeElement;
+      origin.current = a instanceof HTMLElement && a.tagName === "BUTTON" ? a : null;
+      setRunning(true);
+      setRunError(null);
+      try {
+        const res = await api.run(text);
+        timers.current.forEach(clearTimeout);
+        timers.current = [];
+        setBase(res.before);
+        setSnapshot(res.after);
+        setLastRun(res);
+        setSeq((s) => s + 1);
+        setSkipped(false);
+        setPlaying(true);
+        setSpot(new Set());
+        setOnline(true);
+        if (!res.ok) setRunError(res.error ?? "statement failed");
+        const lesson = lessonForPreset(presetId);
+        if (lesson) {
+          timers.current.push(window.setTimeout(() => setSpot(new Set(lesson.spotlight)), Math.round(T.cards * 1000)));
+          timers.current.push(window.setTimeout(() => setSpot(new Set()), Math.round(T.cards * 1000) + 3000));
+        }
+        timers.current.push(window.setTimeout(() => setPlaying(false), T.end * 1000));
+        return res;
+      } catch (e) {
+        setRunError(e instanceof Error ? e.message : String(e));
+        api.snapshot().then(
+          () => setOnline(true),
+          () => setOnline(false),
+        );
+        return null;
+      } finally {
+        setRunning(false);
+      }
+    },
+    [],
+  );
+
+  // click / Esc anywhere skips the choreography
+  useEffect(() => {
+    if (!playing || skipped) return;
+    const skip = () => setSkipped(true);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && skip();
+    const t = window.setTimeout(() => {
+      window.addEventListener("pointerdown", skip, { once: true });
+      window.addEventListener("keydown", key);
+    }, 50);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", key);
+    };
+  }, [playing, skipped]);
+
+  const reset = useCallback(async () => {
+    setResetting(true);
+    try {
+      const snap = await api.reset();
+      setSnapshot(snap);
+      setBase(null);
+      setLastRun(null);
+      setRunError(null);
+      setSpot(new Set());
+      setSeq((s) => s + 1);
+    } catch (e) {
+      setRunError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setResetting(false);
+    }
+  }, []);
+
+  // ---- tour ----
+  const lesson = LESSONS[lessonIdx];
+  const presetById = useMemo(() => new Map(presets.map((p) => [p.id, p])), [presets]);
+  const lessonSql = presetById.get(lesson.presetId)?.sql ?? null;
+
+  const goLesson = useCallback((i: number) => {
+    const n = Math.max(0, Math.min(LESSONS.length - 1, i));
+    setLessonIdx((cur) => {
+      setDir(n >= cur ? 1 : -1);
+      return n;
+    });
+    writeLS(LS_LESSON, String(n));
+    setRunError(null);
+  }, []);
+
+  const runLesson = useCallback(async () => {
+    if (!lessonSql) return;
+    const idx = lessonIdx;
+    const res = await run(lessonSql, lesson.presetId);
+    if (res) setCompleted((s) => new Set(s).add(idx));
+  }, [lessonSql, lessonIdx, lesson.presetId, run]);
+
+  const startOver = useCallback(async () => {
+    await reset();
+    setCompleted(new Set());
+    goLesson(0);
+  }, [reset, goLesson]);
+
+  // keyboard: ← / → between lessons; ⌘/Ctrl+Enter runs
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable);
+      if (typing) return;
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        if (running || !online) return;
+        if (mode === "tour") runLesson();
+        else run(sql, activePreset);
+        return;
+      }
+      if (mode !== "tour" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight") goLesson(lessonIdx + 1);
+      if (e.key === "ArrowLeft") goLesson(lessonIdx - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, lessonIdx, goLesson, runLesson, run, sql, activePreset, running, online]);
+
+  // ---- derived ----
+  const diff = useMemo(() => (snapshot ? diffSnapshots(base, snapshot) : null), [base, snapshot]);
+  const insights = useMemo(() => {
+    if (!lastRun) return null;
+    const d = base === lastRun.before && diff ? diff : diffSnapshots(lastRun.before, lastRun.after);
+    return narrate(lastRun, d);
+  }, [lastRun, base, diff]);
+
+  const records = lastRun?.wal.records ?? [];
+  const isVacuum = records.some((r) => VACUUM_RE.test(`${r.rmgr}/${r.type}`));
+  const hotNoIndex = records.some((r) => r.rmgr === "Heap" && r.type.startsWith("HOT_UPDATE")) && (diff?.counts.indexNew ?? 0) === 0;
+
+  const stage: Stage = useMemo(
+    () => ({
+      ...STAGE_DEFAULT,
+      seq,
+      instant: reduce || skipped,
+      playing,
+      spotlight: spot,
+      vacuum: isVacuum && playing,
+      hotNoIndex: hotNoIndex && playing,
+    }),
+    [seq, reduce, skipped, playing, spot, isVacuum, hotNoIndex],
+  );
+
+  const spottedCards = useMemo(() => {
+    const out = new Set<string>();
+    if (!snapshot || !diff || spot.size === 0) return out;
+    for (const p of snapshot.pages)
+      for (const it of p.items) {
+        const k = itemKey(p.blkno, it.lp);
+        const ch = diff.items.get(k);
+        if (
+          (spot.has("tuple:new") && ch === "new") ||
+          (spot.has("tuple:xmax") && diff.xmaxChanged.has(k)) ||
+          (spot.has("tuple:heapOnly") && ch === "new" && it.flags.heapOnly) ||
+          (spot.has("tuple:dead") && !!ch && it.lpFlag === "normal" && !it.visible)
+        )
+          out.add(k);
+      }
+    return out;
+  }, [snapshot, diff, spot]);
+
+  const pageSpot = spot.has("pagemap") || spot.has("pagemap:free") || spot.has("pagemap:lp");
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <StageProvider value={stage}>
+        <HoverProvider>
+          <div className="flex h-full min-w-0 flex-col bg-ground text-dim">
+            <TopBar online={online} resetting={resetting} onReset={reset} table={snapshot?.table} />
+
+            {online === false || (!snapshot && online !== null) ? (
+              <main className="min-h-0 flex-1">
+                <EmptyState error={loadError} />
+              </main>
+            ) : !snapshot ? (
+              <main className="grid min-h-0 flex-1 place-items-center font-mono text-[12px] text-faint">connecting…</main>
+            ) : (
+              <main className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(380px,5fr)_7fr] lg:overflow-hidden">
+                {/* ---------------- left ---------------- */}
+                <div className="min-w-0 border-rule lg:overflow-y-auto lg:border-r">
+                  <div className="space-y-9 p-6">
+                    <div className="flex items-center justify-between gap-4">
+                      <ModeToggle mode={mode} onChange={setMode} />
+                      <span className="font-mono text-[11px] text-faint">
+                        {mode === "tour" ? "guided · 11 lessons" : "write any SQL against users"}
+                      </span>
+                    </div>
+
+                    {mode === "tour" ? (
+                      <LessonCard
+                        lessons={LESSONS}
+                        index={lessonIdx}
+                        dir={dir}
+                        sql={lessonSql}
+                        ran={completed.has(lessonIdx)}
+                        running={running}
+                        disabled={!online}
+                        error={runError}
+                        completed={completed}
+                        onRun={runLesson}
+                        onNext={() => goLesson(lessonIdx + 1)}
+                        onBack={() => goLesson(lessonIdx - 1)}
+                        onStartOver={startOver}
+                        onFreePlay={() => setMode("free")}
+                      />
+                    ) : (
+                      <>
+                        <Console
+                          sql={sql}
+                          onChange={(v) => {
+                            setSql(v);
+                            if (activePreset && presetById.get(activePreset)?.sql !== v) setActivePreset(null);
+                          }}
+                          onRun={() => run(sql, activePreset)}
+                          running={running}
+                          disabled={!online}
+                          error={runError}
+                          meta={lastRun ? `${lastRun.command ?? ""} ${lastRun.durationMs.toFixed(1)} ms`.trim() : null}
+                        />
+                        <Presets
+                          presets={presets}
+                          activeId={activePreset}
+                          disabled={running || !online}
+                          onPick={(p) => {
+                            setSql(p.sql);
+                            setActivePreset(p.id);
+                            run(p.sql, p.id);
+                          }}
+                        />
+                      </>
+                    )}
+
+                    <Narrator insights={insights} sql={lastRun?.sql} />
+
+                    <Section
+                      title="What was logged"
+                      tech={<Term k="wal">WAL</Term>}
+                      collapsible={false}
+                      meta={lastRun ? `${lastRun.wal.records.filter((r) => !r.background).length} records` : null}
+                    >
+                      <WalStream run={lastRun} />
+                    </Section>
+
+                    <ResultTable run={lastRun} />
+                  </div>
+                </div>
+
+                {/* ---------------- right ---------------- */}
+                <div id="right-col" className="min-w-0 lg:overflow-y-auto">
+                  <div className="dotgrid min-h-full space-y-10 p-6">
+                    <Section title="Table at a glance" tech="pg_stat_user_tables" collapsible={false}>
+                      <StatsStrip snapshot={snapshot} walBytes={lastRun?.wal.bytes ?? null} />
+                    </Section>
+
+                    {snapshot.pages.length === 0 ? (
+                      <p className="border border-dashed border-rule px-4 py-6 text-[13px] text-faint">
+                        The table has no heap pages yet — insert a row to allocate page 0.
+                      </p>
+                    ) : (
+                      snapshot.pages.map((page) => (
+                        <HeapPageView
+                          key={page.blkno}
+                          page={page}
+                          prevPage={base?.pages.find((p) => p.blkno === page.blkno)}
+                          diff={base ? diff : null}
+                          spotFor={(k) => spottedCards.has(k)}
+                          spotMap={pageSpot}
+                          spotVm={spot.has("vm")}
+                        />
+                      ))
+                    )}
+
+                    <Section
+                      title="Index entries"
+                      tech={<><Term k="leaf">btree leaf</Term> pages</>}
+                      open={indexOpen}
+                      onToggle={setIndexOpen}
+                      spot={spot.has("index") || spot.has("index:none")}
+                      meta={`${snapshot.indexes.length} indexes`}
+                    >
+                      <div className="space-y-6">
+                        {hotNoIndex && lastRun ? (
+                          <p className="border-l-2 border-lemon bg-well py-2 pl-3 pr-3 text-[12.5px] text-bone">
+                            No new index entries — this <Term k="hot">HOT update</Term> skipped every index.
+                          </p>
+                        ) : null}
+                        {snapshot.indexes.map((ix) => (
+                          <IndexStrip key={ix.name} ix={ix} diff={base ? diff : null} spotNew={spot.has("index:new")} />
+                        ))}
+                        <p className="text-[12px] text-faint">
+                          HOT updates don't add entries here; regular updates do. Hover an entry to see the tuple it points to.
+                        </p>
+                      </div>
+                    </Section>
+                  </div>
+                </div>
+              </main>
+            )}
+          </div>
+          <Flights run={lastRun} origin={origin.current} />
+          <HoverLink />
+        </HoverProvider>
+      </StageProvider>
+    </MotionConfig>
+  );
+}

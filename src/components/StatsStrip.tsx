@@ -1,0 +1,43 @@
+import type { Snapshot } from "@shared/types";
+import type { RegionId } from "@/lib/lessons";
+import { useStage } from "@/lib/stage";
+import { Odometer, FloatDelta } from "./Odometer";
+import { Term } from "./Term";
+import type { ReactNode } from "react";
+
+type Cell = { label: ReactNode; key: string; value: number; unit?: string; hint: string; spot?: RegionId };
+
+export function StatsStrip({ snapshot, walBytes }: { snapshot: Snapshot; walBytes: number | null }) {
+  const { spotlight, seq } = useStage();
+  const s = snapshot.stats;
+  const free = snapshot.pages.reduce((n, p) => n + p.freeBytes, 0);
+  const cells: Cell[] = [
+    { key: "live", label: "live rows", value: s.liveTuples, hint: "n_live_tup" },
+    { key: "dead", label: <Term k="dead">dead tuples</Term>, value: s.deadTuples, hint: "waiting for VACUUM", spot: "stats:dead" },
+    { key: "hot", label: <Term k="hot">HOT updates</Term>, value: s.hotUpdates, hint: `of ${s.updates} updates`, spot: "stats:hot" },
+    { key: "pages", label: "heap pages", value: snapshot.pages.length || s.relPages, hint: `${s.relBytes} B on disk`, spot: "stats:pages" },
+    { key: "wal", label: <>last run <Term k="wal">WAL</Term></>, value: walBytes ?? 0, unit: "B", hint: walBytes == null ? "no run yet" : "bytes logged" },
+    { key: "free", label: "free space", value: free, unit: "B", hint: "Σ upper − lower" },
+  ];
+  return (
+    <div className="hairline grid-cols-3 xl:grid-cols-6">
+      {cells.map((c) => (
+        <div
+          key={c.key}
+          className={`relative flex min-w-0 flex-col gap-1.5 px-4 pb-3.5 pt-3 ${c.spot && spotlight.has(c.spot) ? "spotlight z-[1]" : ""}`}
+          data-seq={seq}
+        >
+          <div className="flex h-4 items-center justify-between gap-2">
+            <span className="eyebrow truncate">{c.label}</span>
+            <FloatDelta value={c.value} />
+          </div>
+          <div className="flex items-baseline text-[34px] font-light leading-none tracking-head text-bone">
+            <Odometer value={c.value} />
+            {c.unit ? <span className="ml-1 text-[14px] font-normal tracking-normal text-faint">{c.unit}</span> : null}
+          </div>
+          <span className="truncate font-mono text-[10.5px] text-faint">{c.hint}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
