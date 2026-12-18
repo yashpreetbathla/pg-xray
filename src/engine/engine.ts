@@ -61,15 +61,20 @@ function boot(steal = false): Promise<PGlite> {
       postgresqlconf: ["wal_log_hints = on"],
     });
     const seeded = await db.query<{ ok: boolean }>(`SELECT to_regclass('public.users') IS NOT NULL AS ok`);
-    if (!seeded.rows[0]?.ok) await db.exec(seedSql);
+    const fresh = !seeded.rows[0]?.ok;
+    if (fresh) await db.exec(seedSql);
+    await db.query(`SELECT pg_stat_force_next_flush()`); // counters reflect the seed right away
+    await db.query(`SELECT pg_stat_clear_snapshot()`);
     // Counters are only saved on a clean shutdown; a closed tab usually isn't one, so after
     // a reload pg_stat_user_tables can read 0 rows for a full table. Re-estimate them.
     const st = await db.query<{ live: number; pages: number }>(
       `SELECT coalesce(s.n_live_tup, 0)::int AS live, pg_relation_size('users')::int / 8192 AS pages
          FROM pg_class c LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid WHERE c.oid = 'users'::regclass`,
     );
-    if (st.rows[0] && st.rows[0].live === 0 && st.rows[0].pages > 0) await db.exec(`ANALYZE users`);
-    await db.query(`SELECT pg_stat_force_next_flush()`); // counters reflect the seed right away
+    if (!fresh && st.rows[0] && st.rows[0].live === 0 && st.rows[0].pages > 0) {
+      await db.exec(`ANALYZE users`);
+      await db.query(`SELECT pg_stat_force_next_flush()`);
+    }
     // Best effort clean shutdown so the counters survive the next reload.
     window.addEventListener("pagehide", () => void db.close().catch(() => {}), { once: true });
     return db;
