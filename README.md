@@ -37,31 +37,23 @@ to GitHub Pages via `.github/workflows/deploy.yml` (set *Settings → Pages → 
 
 ## Architecture
 
-Everything runs in one browser tab. There is no backend: GitHub Pages only serves static files.
+Everything runs in one browser tab. There is no backend: GitHub Pages only serves static files,
+and only one tab at a time can own the database (a Web Lock guards it).
 
 ```mermaid
-flowchart LR
-  subgraph Tab["Your browser tab"]
-    direction LR
-    UI["React UI<br/>tour · page map · tuple cards<br/>index strip · WAL stream · narrator"]
-    API["src/api.ts"]
-    ENG["Engine<br/>src/engine/engine.ts<br/>boot · run · snapshot · reset"]
-    INS["Inspector<br/>shared/inspect.ts<br/>decodes pages, tuples, WAL"]
-    subgraph PG["Postgres 19 in WebAssembly (PGlite)"]
-      direction TB
-      T[("users table<br/>+ 2 btree indexes")]
-      EXT["pageinspect<br/>pg_walinspect<br/>pg_visibility"]
-    end
-    UI -->|"run(sql)"| API --> ENG
-    ENG -->|SQL| PG
-    ENG --> INS -->|"inspection queries"| EXT
-    EXT -. reads .-> T
-    ENG -->|"RunResult<br/>before · after · WAL"| UI
-  end
-  IDB[("IndexedDB<br/>data directory")]
-  LOCK{{"Web Lock<br/>one tab owns the DB"}}
-  PG <-->|persists| IDB
-  ENG --- LOCK
+flowchart TB
+  UI["🖥️ React UI<br/>tour · page map · tuple cards · WAL stream · narrator"]
+  ENG["⚙️ Engine (src/engine)<br/>run · snapshot · reset"]
+  INS["🔍 Inspector (shared/inspect.ts)<br/>decodes raw pages, tuples and WAL"]
+  PG[("🐘 Postgres 19 in WebAssembly (PGlite)<br/>users table + pageinspect · pg_walinspect · pg_visibility")]
+  IDB[("💾 IndexedDB<br/>keeps your data between visits")]
+
+  UI -- "1 · run(sql)" --> ENG
+  ENG -- "2 · your SQL" --> PG
+  ENG -- "3 · inspect before & after" --> INS
+  INS -- "pageinspect / WAL queries" --> PG
+  ENG -- "4 · before · after · WAL records" --> UI
+  PG <-- "persists" --> IDB
 ```
 
 What happens when you click **Run this step**:
