@@ -18,6 +18,7 @@ import { HeapPageView } from "./components/HeapPageView";
 import { IndexStrip } from "./components/IndexStrip";
 import { EmptyState } from "./components/EmptyState";
 import { BootScreen } from "./components/BootScreen";
+import { PortfolioBanner } from "./components/PortfolioBanner";
 import { Section } from "./components/Section";
 import { LessonCard } from "./components/LessonCard";
 import { ModeToggle, type Mode } from "./components/ModeToggle";
@@ -300,6 +301,7 @@ export default function App() {
       <StageProvider value={stage}>
         <HoverProvider>
           <div className="flex h-full min-w-0 flex-col bg-ground text-dim">
+            <PortfolioBanner />
             <TopBar online={online} resetting={resetting} onReset={reset} table={snapshot?.table} version={snapshot?.serverVersion} />
 
             {online === false || (!snapshot && online !== null) ? (

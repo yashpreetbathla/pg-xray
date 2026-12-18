@@ -1,5 +1,9 @@
 # pg x-ray
 
+**▶ Live demo: [yashpreetbathla.github.io/pg-xray](https://yashpreetbathla.github.io/pg-xray/)**, runs entirely in your browser, nothing to install.
+
+![HOT update lesson: the old tuple is marked dead and a heap-only version lands on the same page](docs/hot-update.jpg)
+
 See what every SQL statement does **inside** Postgres: the 8 KB heap page, each
 tuple's `xmin`/`xmax`, HOT chains, btree index entries, the visibility map, and the
 exact WAL records it wrote.
@@ -8,7 +12,13 @@ Built for learning. A **real Postgres runs inside your browser tab** (via
 [PGlite](https://pglite.dev), Postgres compiled to WebAssembly) and keeps its data in
 IndexedDB. No server, no install, nothing to configure.
 
-## Run it
+## Screenshots
+
+| What the statement logged | After VACUUM |
+|---|---|
+| ![Narrator and WAL records for an UPDATE](docs/wal-narrator.jpg) | ![VACUUM: dead tuples gone, line pointers unused or redirected, page all-visible](docs/vacuum.jpg) |
+
+## Run it locally
 
 ```bash
 npm install
