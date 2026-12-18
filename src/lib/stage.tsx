@@ -16,6 +16,8 @@ export type Stage = {
   vacuum: boolean;
   /** run included a HOT update with no new index entries */
   hotNoIndex: boolean;
+  /** guided focus is running: everything except the spotlit region dims */
+  focusing: boolean;
 };
 
 export const STAGE_DEFAULT: Stage = {
@@ -25,6 +27,7 @@ export const STAGE_DEFAULT: Stage = {
   spotlight: new Set(),
   vacuum: false,
   hotNoIndex: false,
+  focusing: false,
 };
 
 const Ctx = createContext<Stage>(STAGE_DEFAULT);

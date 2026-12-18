@@ -19,6 +19,8 @@ export type RegionId =
   | "stats:pages"
   | "vm"; // visibility map chips
 
+export type Beat = { region: RegionId; caption: string };
+
 export type Lesson = {
   id: string;
   title: string;
@@ -28,6 +30,8 @@ export type Lesson = {
   lookFor: string[];
   takeaway: string;
   spotlight: RegionId[];
+  /** Guided focus after a run: one region at a time, with a one-line caption. */
+  beats: Beat[];
   /** open the index section by default for this lesson */
   aboutIndexes: boolean;
 };
@@ -45,6 +49,11 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "A row is a tuple + a line pointer; xmin records who created it and every index gets a pointer to its ctid.",
     spotlight: ["tuple:new", "pagemap:free", "wal"],
+    beats: [
+      { region: "tuple:new", caption: "Your new row: one tuple, written into the 8 KB page." },
+      { region: "pagemap:free", caption: "Free space shrank: the tuple went in at the end, its pointer at the start." },
+      { region: "wal", caption: "Before touching the page, Postgres wrote it all to the WAL." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -59,6 +68,12 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "HOT keeps the new version on the same page and skips every index — that's why fillfactor < 100 pays off.",
     spotlight: ["tuple:heapOnly", "tuple:xmax", "index:none", "stats:hot"],
+    beats: [
+      { region: "tuple:xmax", caption: "The old version isn't changed in place. It gets an xmax: 'replaced'." },
+      { region: "tuple:heapOnly", caption: "The new version lands on the same page. This is a HOT update." },
+      { region: "index:none", caption: "Indexes didn't change at all: HOT skipped them." },
+      { region: "stats:hot", caption: "Postgres counts it as a HOT update." },
+    ],
     aboutIndexes: true,
   },
   {
@@ -73,6 +88,10 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "A non-HOT update costs a new heap tuple plus one new entry in every index — even indexes whose column didn't change.",
     spotlight: ["tuple:new", "index:new"],
+    beats: [
+      { region: "tuple:new", caption: "Changing an indexed column writes a regular new version." },
+      { region: "index:new", caption: "So every index needs a new entry pointing to it." },
+    ],
     aboutIndexes: true,
   },
   {
@@ -87,6 +106,10 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "A delete is just an xmax stamp; the space comes back only when VACUUM removes the dead tuple.",
     spotlight: ["tuple:xmax", "stats:dead"],
+    beats: [
+      { region: "tuple:xmax", caption: "DELETE only stamps an xmax. The row's bytes are still on the page." },
+      { region: "stats:dead", caption: "It's now a dead tuple, waiting for VACUUM." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -101,6 +124,10 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "ROLLBACK is cheap because nothing is undone — the aborted version is simply invisible garbage for VACUUM.",
     spotlight: ["tuple:new", "tuple:dead", "wal:commit"],
+    beats: [
+      { region: "tuple:dead", caption: "The update still wrote a new version, but it's dead on arrival." },
+      { region: "wal:commit", caption: "Because the transaction ended with ABORT, not COMMIT." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -115,6 +142,9 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "Checkpoints reset the 'first touch' rule: the next modification of each page will include a full-page image.",
     spotlight: ["wal"],
+    beats: [
+      { region: "wal", caption: "A checkpoint: every dirty page is flushed to disk." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -129,6 +159,10 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "Reads can write: setting hint bits after a checkpoint logs a full-page image (with checksums or wal_log_hints on).",
     spotlight: ["wal:fpi-hint", "wal:fpi"],
+    beats: [
+      { region: "wal:fpi-hint", caption: "A plain SELECT just wrote WAL: it set hint bits on the tuples." },
+      { region: "wal:fpi", caption: "Right after a checkpoint, that logs a full 8 KB copy of the page." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -143,6 +177,11 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "VACUUM is what actually reclaims space — and by marking pages all-visible it lets index-only scans skip the heap.",
     spotlight: ["pagemap:free", "vm", "stats:dead"],
+    beats: [
+      { region: "pagemap:free", caption: "VACUUM removed the dead tuples. Their space is free again." },
+      { region: "stats:dead", caption: "Dead tuples are back to zero." },
+      { region: "vm", caption: "And the page is marked all-visible." },
+    ],
     aboutIndexes: true,
   },
   {
@@ -157,6 +196,10 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "Freezing is how Postgres survives xid wraparound; all-frozen pages can be skipped by future anti-wraparound vacuums.",
     spotlight: ["vm", "wal"],
+    beats: [
+      { region: "vm", caption: "The page is now all-frozen: its rows are visible to everyone, forever." },
+      { region: "wal", caption: "Only tuple header bits changed. The data is untouched." },
+    ],
     aboutIndexes: false,
   },
   {
@@ -171,6 +214,11 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "fillfactor reserves space per page for HOT updates; inserts move to a new page when they hit it.",
     spotlight: ["stats:pages", "index:new", "pagemap:free"],
+    beats: [
+      { region: "pagemap:free", caption: "Inserts fill page 0 only up to 70% (fillfactor)…" },
+      { region: "stats:pages", caption: "…then spill onto a brand-new page." },
+      { region: "index:new", caption: "And every row got an entry in each index." },
+    ],
     aboutIndexes: true,
   },
   {
@@ -185,6 +233,11 @@ export const LESSONS: Lesson[] = [
     ],
     takeaway: "HOT stops when the page is full — then updates go to another page and every index pays again.",
     spotlight: ["stats:hot", "index:new", "pagemap:free"],
+    beats: [
+      { region: "pagemap:free", caption: "Updates fill the room fillfactor left free on page 0…" },
+      { region: "stats:hot", caption: "…so only some of them could be HOT." },
+      { region: "index:new", caption: "The rest were regular updates. Every index paid again." },
+    ],
     aboutIndexes: true,
   },
 ];

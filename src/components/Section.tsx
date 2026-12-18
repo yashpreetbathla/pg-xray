@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useSimple } from "@/lib/view";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { EASE } from "@/lib/motion";
@@ -19,6 +20,7 @@ type Props = {
 /** Plain-English heading + faint mono technical name; optional chevron collapse; spotlight pulse. */
 export function Section({ title, tech, meta, open: openProp, onToggle, defaultOpen = true, collapsible = true, spot, children, id }: Props) {
   const reduce = useReducedMotion();
+  const simple = useSimple();
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
   const toggle = () => {
@@ -36,7 +38,7 @@ export function Section({ title, tech, meta, open: openProp, onToggle, defaultOp
         />
       ) : null}
       <h2 className="text-[18px] leading-none">{title}</h2>
-      {tech ? <span className="font-mono text-[11px] text-faint">· {tech}</span> : null}
+      {tech && !simple ? <span className="font-mono text-[11px] text-faint">· {tech}</span> : null}
     </>
   );
   return (
@@ -49,7 +51,7 @@ export function Section({ title, tech, meta, open: openProp, onToggle, defaultOp
         ) : (
           <div className="flex items-baseline gap-2">{head}</div>
         )}
-        {meta ? <div className="font-mono text-[11px] text-faint">{meta}</div> : null}
+        {meta && !simple ? <div className="font-mono text-[11px] text-faint">{meta}</div> : null}
       </div>
       <AnimatePresence initial={false}>
         {open ? (

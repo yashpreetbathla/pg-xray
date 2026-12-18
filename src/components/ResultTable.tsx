@@ -1,4 +1,5 @@
 import type { RunResult } from "@shared/types";
+import { useSimple } from "@/lib/view";
 
 function cell(v: unknown): string {
   if (v === null || v === undefined) return "NULL";
@@ -7,8 +8,9 @@ function cell(v: unknown): string {
 }
 
 export function ResultTable({ run }: { run: RunResult | null }) {
+  const simple = useSimple();
   if (!run?.rows?.length) {
-    if (run?.ok && run.command)
+    if (run?.ok && run.command && !simple)
       return (
         <p className="font-mono text-[11px] text-faint">
           {run.command}

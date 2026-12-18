@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useSimple } from "@/lib/view";
 import type { HeapItem, HeapPage } from "@shared/types";
 import { EASE } from "@/lib/motion";
 import { itemKey, tupleState, type SnapshotDiff, type TupleState } from "@/lib/diff";
@@ -64,6 +65,7 @@ function rng(seed: number) {
 }
 
 export function PageMap({ page, prevPage, diff }: Props) {
+  const simple = useSimple();
   const stage = useStage();
   const { instant, seq, vacuum, playing } = stage;
   const { tid: hovered, setTid } = useHover();
@@ -110,6 +112,8 @@ export function PageMap({ page, prevPage, diff }: Props) {
 
   return (
     <div className="select-none">
+      {simple ? null : (
+        <>
       {/* ---------- to scale: the whole 8 KB ---------- */}
       <div className="mb-1 flex justify-between font-mono text-[10px] text-faint">
         <span>to scale · {size} bytes</span>
@@ -166,11 +170,16 @@ export function PageMap({ page, prevPage, diff }: Props) {
           ))}
       </div>
 
+        </>
+      )}
+
       {/* ---------- detail: header + line pointers ≈ free ≈ tuples ---------- */}
-      <div className="mb-1 mt-3 flex justify-between font-mono text-[10px] text-faint">
-        <span>header + line pointers →</span>
-        <span>← tuples (newest at the low end)</span>
-      </div>
+      {simple ? null : (
+        <div className="mb-1 mt-3 flex justify-between font-mono text-[10px] text-faint">
+          <span>header + line pointers →</span>
+          <span>← tuples (newest at the low end)</span>
+        </div>
+      )}
       <div
         className="relative h-[72px] overflow-hidden border border-rule-strong bg-ground"
         role="img"
@@ -320,7 +329,7 @@ export function PageMap({ page, prevPage, diff }: Props) {
           />
         ) : null}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[10px] text-faint tabular" aria-hidden>
+      <div className={`mt-1 flex justify-between font-mono text-[10px] text-faint tabular ${simple ? "hidden" : ""}`} aria-hidden>
         <span>0</span>
         <span>
           pd_lower {page.lower} <span className="text-rule-strong">|</span> pd_upper {page.upper}
@@ -333,6 +342,16 @@ export function PageMap({ page, prevPage, diff }: Props) {
 
 export function PageLegend() {
   const sw = "inline-block h-2.5 w-3.5 align-[-1px]";
+  const simple = useSimple();
+  if (simple)
+    return (
+      <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] text-faint">
+        <span><i className={`${sw} bg-bone/85`} /> row</span>
+        <span><i className={`${sw} strike bg-dim/30`} /> dead row</span>
+        <span><i className={`${sw} hatch border border-rule`} /> free space</span>
+        <span><i className={`${sw} bg-lemon`} /> just changed</span>
+      </div>
+    );
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] text-faint">
       <span><i className={`${sw} bg-panel`} /> header</span>

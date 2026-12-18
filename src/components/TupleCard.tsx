@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { useSimple } from "@/lib/view";
 import { motion } from "framer-motion";
 import type { HeapItem } from "@shared/types";
 import { EASE } from "@/lib/motion";
@@ -62,8 +63,10 @@ function LinkChip({ blkno, target, label }: { blkno: number; target: number; lab
 }
 
 export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ blkno, item, change, spot }, ref) {
-  const { seq, instant } = useStage();
+  const { seq, instant, focusing, spotlight } = useStage();
   const { tid: hovered, setTid } = useHover();
+  const tupleBeat = focusing && [...spotlight].some((r) => r.startsWith("tuple"));
+  const faded = tupleBeat && !spot;
   const k = tidKey(blkno, item.lp);
   const st = tupleState(item);
   const on = hovered === k;
@@ -72,6 +75,7 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
   const offPage = next && next.blk !== blkno && item.lpFlag === "normal" ? next : null;
   const dim = st === "dead" || st === "unused" || st === "lpdead";
   const f = item.flags;
+  const simple = useSimple();
 
   return (
     <motion.div
@@ -81,9 +85,9 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
       onMouseEnter={() => setTid(k)}
       onMouseLeave={() => setTid(null)}
       initial={instant ? false : { opacity: 0, filter: "blur(6px)", scale: 0.98 }}
-      animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+      animate={{ opacity: faded ? 0.15 : 1, filter: "blur(0px)", scale: 1 }}
       transition={{ duration: instant ? 0 : 0.64, ease: EASE, delay: instant ? 0 : T.cards }}
-      className={`relative flex min-h-[150px] flex-col gap-2 p-3 font-mono text-[11.5px] leading-[18px] transition-colors duration-200 ${
+      className={`relative flex ${simple ? "min-h-0" : "min-h-[150px]"} flex-col gap-2 p-3 font-mono text-[11.5px] leading-[18px] transition-colors duration-200 ${
         on ? "!bg-panel" : ""
       } ${spot ? "spotlight z-[1]" : ""}`}
       style={{ boxShadow: on ? "inset 0 0 0 1px #fbffc9" : undefined }}
@@ -129,11 +133,13 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
             <span className={isZeroXid(item.xmax) ? "text-faint" : ""}>{isZeroXid(item.xmax) ? "—" : item.xmax}</span>
             {f.xmaxLockOnly ? <span className="ml-1 text-faint">lock</span> : null}
           </Row>
-          <Row label="off · len">
-            <span className="text-dim">
-              {item.lpOff} · {item.lpLen}B
-            </span>
-          </Row>
+          {simple ? null : (
+            <Row label="off · len">
+              <span className="text-dim">
+                {item.lpOff} · {item.lpLen}B
+              </span>
+            </Row>
+          )}
         </div>
       ) : (
         <p className="text-[11px] leading-4 text-faint">
@@ -149,14 +155,18 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
         <div className="flex flex-wrap gap-1">
           {f.hotUpdated ? <span className="chip border-lemon/50 text-lemon"><Term k="hot">HOT</Term> ↗</span> : null}
           {f.heapOnly ? <span className="chip border-lemon/50 text-lemon"><Term k="heapOnly">heap-only</Term></span> : null}
-          {f.updated ? <span className="chip">updated</span> : null}
-          {f.xminCommitted ? <span className="chip text-faint"><Term k="hint">hint</Term>: xmin committed</span> : null}
-          {f.xmaxCommitted ? <span className="chip text-faint">hint: xmax committed</span> : null}
+          {!simple && f.updated ? <span className="chip">updated</span> : null}
+          {!simple && f.xminCommitted ? <span className="chip text-faint"><Term k="hint">hint</Term>: xmin committed</span> : null}
+          {!simple && f.xmaxCommitted ? <span className="chip text-faint">hint: xmax committed</span> : null}
           {f.xminFrozen ? <span className="chip text-faint"><Term k="freeze">frozen</Term></span> : null}
         </div>
       ) : null}
 
-      {item.values ? (
+      {item.values && simple ? (
+        <div className={`mt-auto truncate border-t border-rule pt-2 ${dim ? "text-faint line-through decoration-faint/50" : "text-bone/90"}`}>
+          {Object.values(item.values).slice(0, 2).map((v) => v ?? "NULL").join(" · ")}
+        </div>
+      ) : item.values ? (
         <div className={`mt-auto space-y-0.5 border-t border-rule pt-2 ${dim ? "text-faint line-through decoration-faint/50" : "text-dim"}`}>
           {Object.entries(item.values).map(([col, v]) => (
             <div key={col} className="truncate">

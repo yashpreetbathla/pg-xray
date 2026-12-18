@@ -3,6 +3,8 @@ import type { HeapPage } from "@shared/types";
 import type { SnapshotDiff } from "@/lib/diff";
 import { EASE } from "@/lib/motion";
 import { useStage } from "@/lib/stage";
+import { useSimple } from "@/lib/view";
+import { Dim } from "./Dim";
 import { PageLegend, PageMap } from "./PageMap";
 import { Section } from "./Section";
 import { Term } from "./Term";
@@ -53,41 +55,63 @@ type Props = {
   spotFor: (key: string) => boolean;
   spotMap: boolean;
   spotVm: boolean;
+  /** region the guided focus is on ("" when none) */
+  focusRegion?: string;
 };
 
-export function HeapPageView({ page, prevPage, diff, spotFor, spotMap, spotVm }: Props) {
+export function HeapPageView({ page, prevPage, diff, spotFor, spotMap, spotVm, focusRegion = "" }: Props) {
   const { instant, seq } = useStage();
+  const simple = useSimple();
+  const tupleBeat = focusRegion.startsWith("tuple");
+  const mapBeat = focusRegion.startsWith("pagemap");
+  const vmBeat = focusRegion === "vm";
   const live = page.items.filter((i) => i.lpFlag === "normal" && i.visible).length;
   return (
+    <Dim on={tupleBeat || mapBeat || vmBeat}>
     <Section
       id={`heap-${page.blkno}`}
       title="The page on disk"
       tech={`heap page ${page.blkno}`}
       meta={`${page.items.length} line pointers · ${live} visible`}
     >
-      <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        <LsnChip lsn={page.lsn} />
-        <span className="chip">
-          <Term k="lowerUpper">lower/upper</Term> <span className="text-bone tabular">{page.lower}/{page.upper}</span>
-        </span>
-        <span className="chip">
-          free <span className="text-bone tabular">{page.freeBytes} B</span>
-        </span>
+      {simple && !vmBeat && !page.allVisible && !page.allFrozen ? null : (
+      <Dim on={vmBeat} className="mb-4 flex flex-wrap items-center gap-1.5">
+        {simple ? null : (
+          <>
+            <LsnChip lsn={page.lsn} />
+            <span className="chip">
+              <Term k="lowerUpper">lower/upper</Term> <span className="text-bone tabular">{page.lower}/{page.upper}</span>
+            </span>
+          </>
+        )}
+        {simple ? null : (
+          <span className="chip">
+            free <span className="text-bone tabular">{page.freeBytes} B</span>
+          </span>
+        )}
         <span className={`inline-flex gap-1.5 ${spotVm ? "spotlight-outline" : ""}`} key={spotVm ? `vm-${seq}` : "vm"}>
           <VmBit on={page.allVisible} label="all-visible" termKey="allVisible" />
           <VmBit on={page.allFrozen} label="all-frozen" termKey="freeze" />
         </span>
-        <span className="ml-auto font-mono text-[10.5px] text-faint">
-          <Term k="vm">visibility map</Term>
-        </span>
-      </div>
+        {simple ? null : (
+          <span className="ml-auto font-mono text-[10.5px] text-faint">
+            <Term k="vm">visibility map</Term>
+          </span>
+        )}
+      </Dim>
+      )}
+      <Dim on={mapBeat || tupleBeat}>
       <div id={`pagemap-${page.blkno}`} className={`mb-2 ${spotMap ? "spotlight-outline" : ""}`} key={spotMap ? `pm-${seq}` : "pm"}>
         <PageMap key={instant ? `i-${seq}` : "anim"} page={page} prevPage={prevPage} diff={diff} />
       </div>
-      <div className="mb-5">
+      </Dim>
+      <Dim on={false} className="mb-5">
         <PageLegend />
-      </div>
-      <TupleGrid page={page} diff={diff} spotFor={spotFor} />
+      </Dim>
+      <Dim on={tupleBeat}>
+        <TupleGrid page={page} diff={diff} spotFor={spotFor} />
+      </Dim>
     </Section>
+    </Dim>
   );
 }

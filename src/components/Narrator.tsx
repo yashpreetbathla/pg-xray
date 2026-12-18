@@ -1,4 +1,6 @@
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useSimple } from "@/lib/view";
 import type { Insight, InsightTone } from "@/lib/narrate";
 import { EASE } from "@/lib/motion";
 import { T, useStage } from "@/lib/stage";
@@ -17,6 +19,12 @@ const chipTone: Record<InsightTone, string> = {
 
 export function Narrator({ insights, sql }: { insights: Insight[] | null; sql?: string }) {
   const { seq, instant } = useStage();
+  const simple = useSimple();
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [seq]);
+  const LIMIT = 3;
+  const shown = insights && simple && !more ? insights.slice(0, LIMIT) : insights;
+  const hidden = insights ? insights.length - (shown?.length ?? 0) : 0;
   return (
     <Section title="What just happened" tech="narrator" collapsible={false} meta={sql ? <span className="block max-w-[260px] truncate">{sql}</span> : null}>
       <div aria-live="polite" aria-atomic="false">
@@ -26,7 +34,7 @@ export function Narrator({ insights, sql }: { insights: Insight[] | null; sql?: 
           </p>
         ) : (
           <ol className="hairline grid-cols-1" key={`${seq}-${instant ? 1 : 0}`}>
-            {insights.map((ins, i) => (
+            {shown!.map((ins, i) => (
               <motion.li
                 key={ins.id}
                 initial={instant ? false : { opacity: 0, y: 14 }}
@@ -45,6 +53,11 @@ export function Narrator({ insights, sql }: { insights: Insight[] | null; sql?: 
             ))}
           </ol>
         )}
+        {hidden > 0 ? (
+          <button type="button" onClick={() => setMore(true)} className="mt-2 font-mono text-[11px] text-faint underline decoration-rule-strong underline-offset-4 hover:text-bone">
+            show {hidden} more
+          </button>
+        ) : null}
       </div>
     </Section>
   );

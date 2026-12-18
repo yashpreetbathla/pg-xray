@@ -19,6 +19,10 @@ import { IndexStrip } from "./components/IndexStrip";
 import { EmptyState } from "./components/EmptyState";
 import { BootScreen } from "./components/BootScreen";
 import { PortfolioBanner } from "./components/PortfolioBanner";
+import { Dim } from "./components/Dim";
+import { FocusCaption } from "./components/FocusCaption";
+import type { Beat } from "./lib/lessons";
+import { useSimple } from "./lib/view";
 import { Section } from "./components/Section";
 import { LessonCard } from "./components/LessonCard";
 import { ModeToggle, type Mode } from "./components/ModeToggle";
@@ -61,6 +65,7 @@ export default function App() {
   const [runError, setRunError] = useState<string | null>(null);
 
   // ---- ui ----
+  const simple = useSimple();
   const [mode, setModeState] = useState<Mode>(() => (readLS(LS_MODE) === "free" ? "free" : "tour"));
   const [lessonIdx, setLessonIdx] = useState(() => {
     const n = Number(readLS(LS_LESSON));
@@ -77,10 +82,17 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const [spot, setSpot] = useState<Set<RegionId>>(new Set());
+  // guided focus: after a tour run, walk the eye through one region at a time
+  const [focus, setFocus] = useState<{ beats: Beat[]; idx: number } | null>(null);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [walOpenUser, setWalOpenUser] = useState(false);
+  const modeRef = useRef<Mode>("tour");
   const timers = useRef<number[]>([]);
   const origin = useRef<HTMLElement | null>(null);
 
+  modeRef.current = mode;
   const setMode = (m: Mode) => {
+    setFocus(null);
     setModeState(m);
     writeLS(LS_MODE, m);
   };
@@ -148,8 +160,13 @@ export default function App() {
         setSpot(new Set());
         setOnline(true);
         if (!res.ok) setRunError(res.error ?? "statement failed");
+        setFocus(null);
         const lesson = lessonForPreset(presetId);
-        if (lesson) {
+        if (lesson && modeRef.current === "tour" && res.ok && lesson.beats.length) {
+          timers.current.push(
+            window.setTimeout(() => setFocus({ beats: lesson.beats, idx: 0 }), Math.round(T.cards * 1000) + 350),
+          );
+        } else if (lesson) {
           timers.current.push(window.setTimeout(() => setSpot(new Set(lesson.spotlight)), Math.round(T.cards * 1000)));
           timers.current.push(window.setTimeout(() => setSpot(new Set()), Math.round(T.cards * 1000) + 3000));
         }
@@ -194,6 +211,7 @@ export default function App() {
       setLastRun(null);
       setRunError(null);
       setSpot(new Set());
+      setFocus(null);
       setSeq((s) => s + 1);
     } catch (e) {
       setRunError(e instanceof Error ? e.message : String(e));
@@ -201,6 +219,47 @@ export default function App() {
       setResetting(false);
     }
   }, []);
+
+  // ---- guided focus ----
+  const BEAT_MS = 4200;
+  const beat = focus ? focus.beats[focus.idx] : null;
+  const nextBeat = useCallback(
+    () => setFocus((f) => (f && f.idx + 1 < f.beats.length ? { ...f, idx: f.idx + 1 } : null)),
+    [],
+  );
+  const endFocus = useCallback(() => setFocus(null), []);
+  useEffect(() => {
+    if (!beat) {
+      setSpot(new Set());
+      setFocusPaused(false);
+      return;
+    }
+    setSpot(new Set([beat.region]));
+    if (beat.region.startsWith("index")) setIndexOpen(true);
+    // bring the focused thing into view (after the open/dim transitions start)
+    const t = window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>('[data-focus-on="true"]');
+      if (!el) return;
+      // tall things (index section) scroll to the top; small ones to the middle
+      const tall = el.getBoundingClientRect().height > window.innerHeight * 0.45;
+      el.style.scrollMarginTop = "72px";
+      el.scrollIntoView({ block: tall ? "start" : "center", behavior: "smooth" });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [beat]);
+  useEffect(() => {
+    if (!focus || focusPaused) return;
+    const t = window.setTimeout(nextBeat, BEAT_MS);
+    return () => clearTimeout(t);
+  }, [focus, focusPaused, nextBeat]);
+  useEffect(() => {
+    if (!focus) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") endFocus();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [focus, endFocus]);
 
   // ---- tour ----
   const lesson = LESSONS[lessonIdx];
@@ -215,6 +274,7 @@ export default function App() {
     });
     writeLS(LS_LESSON, String(n));
     setRunError(null);
+    setFocus(null);
   }, []);
 
   const runLesson = useCallback(async () => {
@@ -272,8 +332,9 @@ export default function App() {
       spotlight: spot,
       vacuum: isVacuum && playing,
       hotNoIndex: hotNoIndex && playing,
+      focusing: !!beat,
     }),
-    [seq, reduce, skipped, playing, spot, isVacuum, hotNoIndex],
+    [seq, reduce, skipped, playing, spot, isVacuum, hotNoIndex, beat],
   );
 
   const spottedCards = useMemo(() => {
@@ -295,6 +356,9 @@ export default function App() {
   }, [snapshot, diff, spot]);
 
   const pageSpot = spot.has("pagemap") || spot.has("pagemap:free") || spot.has("pagemap:lp");
+  const region = beat?.region ?? "";
+  const walBeat = region.startsWith("wal");
+  const walOpen = !simple || walOpenUser || walBeat;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -316,15 +380,18 @@ export default function App() {
               <main className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(380px,5fr)_7fr] lg:overflow-hidden">
                 {/* ---------------- left ---------------- */}
                 <div className="min-w-0 border-rule lg:overflow-y-auto lg:border-r">
-                  <div className="space-y-9 p-6">
+                  <div className="space-y-9 p-6 pb-44">
                     <div className="flex items-center justify-between gap-4">
                       <ModeToggle mode={mode} onChange={setMode} />
-                      <span className="font-mono text-[11px] text-faint">
-                        {mode === "tour" ? "guided · 11 lessons" : "write any SQL against users"}
-                      </span>
+                      {simple ? null : (
+                        <span className="font-mono text-[11px] text-faint">
+                          {mode === "tour" ? "guided · 11 lessons" : "write any SQL against users"}
+                        </span>
+                      )}
                     </div>
 
                     {mode === "tour" ? (
+                      <Dim on={false} level={0.3}>
                       <LessonCard
                         lessons={LESSONS}
                         index={lessonIdx}
@@ -340,7 +407,10 @@ export default function App() {
                         onBack={() => goLesson(lessonIdx - 1)}
                         onStartOver={startOver}
                         onFreePlay={() => setMode("free")}
+                        simple={simple}
+                        focusing={!!beat}
                       />
+                      </Dim>
                     ) : (
                       <>
                         <Console
@@ -368,27 +438,36 @@ export default function App() {
                       </>
                     )}
 
-                    <Narrator insights={insights} sql={lastRun?.sql} />
+                    <Dim on={walBeat} className="space-y-9">
+                    {simple && mode === "tour" ? null : <Narrator insights={insights} sql={lastRun?.sql} />}
 
                     <Section
                       title="What was logged"
                       tech={<Term k="wal">WAL</Term>}
-                      collapsible={false}
-                      meta={lastRun ? `${lastRun.wal.records.filter((r) => !r.background).length} records` : null}
+                      collapsible={simple}
+                      open={walOpen}
+                      onToggle={setWalOpenUser}
+                      meta={lastRun ? `${lastRun.wal.records.filter((r) => !r.background).length} records · ${lastRun.wal.bytes} B` : null}
                     >
                       <WalStream run={lastRun} />
                     </Section>
 
-                    <ResultTable run={lastRun} />
+                    </Dim>
+
+                    <Dim on={false}>
+                      <ResultTable run={lastRun} />
+                    </Dim>
                   </div>
                 </div>
 
                 {/* ---------------- right ---------------- */}
                 <div id="right-col" className="min-w-0 lg:overflow-y-auto">
-                  <div className="dotgrid min-h-full space-y-10 p-6">
-                    <Section title="Table at a glance" tech="pg_stat_user_tables" collapsible={false}>
-                      <StatsStrip snapshot={snapshot} walBytes={lastRun?.wal.bytes ?? null} />
-                    </Section>
+                  <div className="dotgrid min-h-full space-y-10 p-6 pb-44">
+                    <Dim on={region.startsWith("stats")}>
+                      <Section title="Table at a glance" tech="pg_stat_user_tables" collapsible={false}>
+                        <StatsStrip snapshot={snapshot} walBytes={lastRun?.wal.bytes ?? null} />
+                      </Section>
+                    </Dim>
 
                     {snapshot.pages.length === 0 ? (
                       <p className="border border-dashed border-rule px-4 py-6 text-[13px] text-faint">
@@ -404,10 +483,12 @@ export default function App() {
                           spotFor={(k) => spottedCards.has(k)}
                           spotMap={pageSpot}
                           spotVm={spot.has("vm")}
+                          focusRegion={region}
                         />
                       ))
                     )}
 
+                    <Dim on={region.startsWith("index")}>
                     <Section
                       title="Index entries"
                       tech="btree leaf pages"
@@ -425,16 +506,27 @@ export default function App() {
                         {snapshot.indexes.map((ix) => (
                           <IndexStrip key={ix.name} ix={ix} diff={base ? diff : null} spotNew={spot.has("index:new")} />
                         ))}
-                        <p className="text-[12px] text-faint">
+                        <p className={`text-[12px] text-faint ${simple ? "hidden" : ""}`}>
                           HOT updates don't add entries here; regular updates do. Hover an entry to see the tuple it points to.
                         </p>
                       </div>
                     </Section>
+                    </Dim>
                   </div>
                 </div>
               </main>
             )}
           </div>
+          <FocusCaption
+            beat={beat}
+            index={focus?.idx ?? 0}
+            total={focus?.beats.length ?? 0}
+            ms={BEAT_MS}
+            paused={focusPaused}
+            onPause={setFocusPaused}
+            onNext={nextBeat}
+            onSkip={endFocus}
+          />
           <Flights run={lastRun} origin={origin.current} />
           <HoverLink />
         </HoverProvider>

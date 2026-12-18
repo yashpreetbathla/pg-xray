@@ -21,6 +21,10 @@ type Props = {
   onBack: () => void;
   onStartOver: () => void;
   onFreePlay: () => void;
+  /** Simple view: no reading guide or checklist; the guided focus shows what to look at */
+  simple?: boolean;
+  /** guided focus is running: hold the takeaway until it ends */
+  focusing?: boolean;
 };
 
 /** types a sentence out; reserves the full layout so nothing jumps */
@@ -84,7 +88,7 @@ export function LessonCard(p: Props) {
 
   return (
     <Terminal
-      path={`~/xray/tour/${String(p.index + 1).padStart(2, "0")}-${lesson.id}`}
+      path={p.simple ? "" : `~/xray/tour/${String(p.index + 1).padStart(2, "0")}-${lesson.id}`}
       right={
         <button type="button" onClick={p.onStartOver} className="font-mono text-[11px] text-faint underline-offset-2 hover:text-bone hover:underline">
           start over
@@ -120,7 +124,7 @@ export function LessonCard(p: Props) {
             <Glossed text={lesson.why} />
           </p>
 
-          {p.index === 0 ? (
+          {p.index === 0 && !p.simple ? (
             <div className="mb-4 border border-rule bg-well/60 px-3.5 py-3 text-[12.5px] leading-[19px] text-dim">
               <div className="eyebrow mb-1.5">how to read this screen</div>
               <div>
@@ -135,11 +139,12 @@ export function LessonCard(p: Props) {
             </div>
           ) : null}
 
-          <pre className="mb-4 overflow-x-auto border border-rule bg-well px-3.5 py-3 font-mono text-[12.5px] leading-[19px] text-bone">
+          <pre className="mb-4 overflow-x-auto whitespace-pre-wrap break-words border border-rule bg-well px-3.5 py-3 font-mono text-[12.5px] leading-[19px] text-bone">
             <span className="select-none text-lemon/70">$ </span>
             {p.sql ?? "— preset not available from the API —"}
           </pre>
 
+          {p.simple ? null : (
           <div className="mb-4">
             <div className="eyebrow mb-2">look for</div>
             <ul className="space-y-1.5">
@@ -166,6 +171,7 @@ export function LessonCard(p: Props) {
               ))}
             </ul>
           </div>
+          )}
 
           {p.error ? (
             <div role="alert" className="mb-4 flex gap-3 border border-rule-strong bg-well px-3 py-2.5 font-mono text-[12px] leading-[18px]">
@@ -175,7 +181,7 @@ export function LessonCard(p: Props) {
           ) : null}
 
           <AnimatePresence>
-            {p.ran ? (
+            {p.ran && !p.focusing ? (
               <motion.div
                 initial={reduce ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -190,8 +196,8 @@ export function LessonCard(p: Props) {
           </AnimatePresence>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={p.onBack} disabled={p.index === 0} className="btn-secondary h-10">
-              ← Back
+            <button type="button" onClick={p.onBack} disabled={p.index === 0} className="btn-secondary h-10 whitespace-nowrap" aria-label="Previous lesson">
+              ←<span className="hidden sm:inline"> Back</span>
             </button>
             <div className="flex-1" />
             <button
@@ -201,11 +207,11 @@ export function LessonCard(p: Props) {
               disabled={p.disabled || p.running || !p.sql}
               className={
                 p.ran
-                  ? "btn-secondary h-10"
-                  : "inline-flex h-10 items-center gap-2 bg-lemon px-5 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  ? "btn-secondary h-10 whitespace-nowrap"
+                  : "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 sm:px-5 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               }
             >
-              {p.running ? "Running…" : p.ran ? "Run again" : "Run this step"}
+              {p.running ? "Running…" : p.ran ? <>Run<span className="hidden sm:inline"> again</span></> : <>Run<span className="hidden sm:inline"> this step</span></>}
             </button>
             <button
               id={p.ran ? "run-button" : undefined}
@@ -213,14 +219,14 @@ export function LessonCard(p: Props) {
               onClick={last ? p.onFreePlay : p.onNext}
               className={
                 p.ran
-                  ? "inline-flex h-10 items-center gap-2 bg-lemon px-5 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90"
-                  : "btn-secondary h-10"
+                  ? "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90 sm:px-5"
+                  : "btn-secondary h-10 whitespace-nowrap"
               }
             >
-              {last ? "Free play →" : "Next lesson →"}
+              {last ? "Free play →" : <>Next<span className="hidden sm:inline"> lesson</span> →</>}
             </button>
           </div>
-          <p className="mt-3 font-mono text-[10.5px] text-faint">← / → to move between lessons</p>
+          {p.simple ? null : <p className="mt-3 font-mono text-[10.5px] text-faint">← / → to move between lessons</p>}
         </motion.div>
       </AnimatePresence>
     </Terminal>
