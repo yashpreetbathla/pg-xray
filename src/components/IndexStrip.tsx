@@ -38,7 +38,7 @@ function Entry({ it, isNew, died, spot }: { it: IndexItem; isNew: boolean; died:
       >
         <span className={`${it.dead ? "text-faint line-through" : on ? "text-lemon" : "text-bone"} max-w-[180px] truncate`}>{it.key}</span>
         <span className={on ? "text-lemon/80" : "text-faint"}>→ {it.heapTids.join(" ")}</span>
-        {it.heapTids.length > 1 ? <span className="text-[9.5px] text-faint"><Term k="posting">posting list</Term></span> : null}
+        {it.heapTids.length > 1 ? <span className="text-[9.5px] text-faint">posting list</span> : null}
         {isNew || died ? (
           <motion.span
             key={seq}

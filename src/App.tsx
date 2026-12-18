@@ -395,7 +395,7 @@ export default function App() {
 
                     <Section
                       title="Index entries"
-                      tech={<><Term k="leaf">btree leaf</Term> pages</>}
+                      tech="btree leaf pages"
                       open={indexOpen}
                       onToggle={setIndexOpen}
                       spot={spot.has("index") || spot.has("index:none")}
