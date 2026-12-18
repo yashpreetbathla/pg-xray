@@ -8,6 +8,9 @@ import { EASE } from "@/lib/motion";
 import { T, useStage } from "@/lib/stage";
 import { TupleCard } from "./TupleCard";
 
+/** Above this many links, drawing all of them is noise: show only the hovered card's chain. */
+const MAX_ALWAYS = 8;
+
 type Arrow = { from: number; to: number; kind: "hot" | "redirect"; d: string; head: string; fresh: boolean };
 
 /** cubic curve from the source card's right-top to the target card's left-top, bowing upward */
@@ -17,7 +20,8 @@ function curve(a: DOMRect, b: DOMRect, base: DOMRect) {
   const x2 = b.left - base.left + 18;
   const y2 = b.top - base.top + 16;
   const lift = Math.max(28, Math.abs(x2 - x1) * 0.18 + Math.abs(y2 - y1) * 0.25);
-  const c1y = Math.min(y1, y2) - lift;
+  // never bow above the grid: arcs must stay inside the tuple section
+  const c1y = Math.max(Math.min(y1, y2) - lift, -10);
   const d = `M ${x1} ${y1} C ${x1 + (x2 - x1) * 0.25} ${c1y}, ${x1 + (x2 - x1) * 0.75} ${c1y}, ${x2} ${y2}`;
   const head = `M ${x2 - 5} ${y2 - 7} L ${x2} ${y2} L ${x2 + 5} ${y2 - 7}`;
   return { d, head };
@@ -69,8 +73,18 @@ export function TupleGrid({ page, diff, spotFor }: { page: HeapPage; diff: Snaps
     };
   }, [page, diff]);
 
+  const crowded = arrows.length > MAX_ALWAYS;
+  const shown = crowded
+    ? arrows.filter((a) => hovered === tidKey(page.blkno, a.from) || hovered === tidKey(page.blkno, a.to))
+    : arrows;
+
   return (
     <div ref={wrap} className="relative">
+      {crowded ? (
+        <p className="mb-2 font-mono text-[11px] text-faint">
+          {arrows.length} chain links on this page · hover a card to see where it points
+        </p>
+      ) : null}
       <div className="hairline" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
         {page.items.map((it) => (
           <TupleCard
@@ -86,13 +100,13 @@ export function TupleGrid({ page, diff, spotFor }: { page: HeapPage; diff: Snaps
           />
         ))}
       </div>
-      {arrows.length ? (
+      {shown.length ? (
         <svg className="pointer-events-none absolute inset-0 z-[2] overflow-visible" width={box.w} height={box.h} aria-hidden>
-          {arrows.map((a) => {
+          {shown.map((a) => {
             const on = hovered === tidKey(page.blkno, a.from) || hovered === tidKey(page.blkno, a.to);
             const stroke = on ? "#fbffc9" : a.kind === "redirect" ? "rgba(251,255,201,0.45)" : "rgba(251,255,201,0.6)";
             const key = `${a.from}-${a.to}-${a.fresh ? seq : 0}-${instant ? 1 : 0}`;
-            const delay = a.fresh ? T.cards + 0.3 : 0.2;
+            const delay = crowded ? 0 : a.fresh ? T.cards + 0.3 : 0.2;
             return (
               <g key={key}>
                 <motion.path

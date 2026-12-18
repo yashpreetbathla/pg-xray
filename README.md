@@ -4,23 +4,26 @@ See what every SQL statement does **inside** Postgres: the 8 KB heap page, each
 tuple's `xmin`/`xmax`, HOT chains, btree index entries, the visibility map, and the
 exact WAL records it wrote.
 
-Built for learning. Runs entirely on your machine against a throwaway Postgres 17
-cluster in `./.pgdata`.
+Built for learning. A **real Postgres runs inside your browser tab** (via
+[PGlite](https://pglite.dev), Postgres compiled to WebAssembly) and keeps its data in
+IndexedDB. No server, no install, nothing to configure.
 
 ## Run it
 
 ```bash
-brew install postgresql@17   # once; includes pageinspect, pg_walinspect, pg_visibility
-npm start                    # sets everything up on first run, then opens http://localhost:5173
+npm install
+npm start        # opens http://localhost:5173
 ```
 
-That's it. `npm start` installs dependencies, creates a private Postgres cluster in
-`./.pgdata` (127.0.0.1:54329) on the first run, starts it, runs the API (:3001) and
-UI (:5173) and opens your browser. Start with the **Tour**: 11 short lessons, one click each.
+Start with the **Tour**: 11 short lessons, one click each. Reset the table any time with
+the **reset table** button. Only one tab can run the database at a time; a second tab
+offers to take it over.
 
-Stop the app with Ctrl+C; stop Postgres with `npm run db:stop`.
-Reset the table any time with the **reset table** button or `npm run db:seed`.
-Poke around directly with `scripts/db.sh psql`.
+## Deploy
+
+It's a static site: `npm run build` → `dist/`. Every push to `main` builds and publishes
+to GitHub Pages via `.github/workflows/deploy.yml` (set *Settings → Pages → Source* to
+**GitHub Actions** once).
 
 ## How it sees inside
 
@@ -39,14 +42,15 @@ Two deliberate choices:
   with `wal_log_hints = on` that writes WAL. Visibility is worked out from the raw
   infomask plus the commit log instead, so the inspector doesn't hide the effect you're
   trying to see.
-- **Each run gets a fresh connection.** A stray `BEGIN` or failed transaction is rolled
-  back when the session closes, so it can never leak into the next run.
+- **Every run ends with a `ROLLBACK`.** PGlite is a single session, so a stray `BEGIN`
+  or failed transaction can never leak into the next run.
+- **WAL is force-flushed after each run.** PGlite has no background WAL writer and
+  `pg_walinspect` only reads flushed WAL, so the engine emits a non-transactional
+  `pg_logical_emit_message(..., flush => true)` and reads records up to the run's end LSN.
 
-Cluster settings (see `scripts/db.sh`):
+Settings (see `src/engine/engine.ts`):
 
 - `wal_log_hints = on`: hint-bit changes are WAL-logged, so a plain `SELECT` can write WAL.
-- `wal_writer_delay = 20ms`: WAL is flushed quickly, so it can be read straight after a statement.
-- `wal_level = logical`: ready for when you want to explore logical decoding / CDC next.
 - The demo table has `fillfactor = 70` (room for HOT updates) and `autovacuum_enabled = false`
   (you decide when VACUUM runs).
 
@@ -73,12 +77,10 @@ Cluster settings (see `scripts/db.sh`):
 ## Layout
 
 ```
-scripts/db.sh      project-local Postgres cluster (init/start/stop/seed/psql/destroy)
+src/engine/        PGlite boot (IndexedDB, extensions, tab lock) + run/snapshot/reset
+shared/inspect.ts  page / index / WAL / visibility inspector (pageinspect & friends)
+shared/presets.ts  the statements behind each lesson
 db/seed.sql        extensions + demo `users` table
-shared/types.ts    API contract shared by server and UI
-server/            Express API: /api/snapshot, /api/run, /api/reset, /api/presets
 src/               React UI
+spike/             node script that runs every lesson headless against PGlite
 ```
-
-> The API executes any SQL you type as a superuser. It only listens on 127.0.0.1;
-> don't expose it.

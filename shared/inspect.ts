@@ -1,4 +1,4 @@
-import type pg from "pg";
+// Environment-agnostic inspector: runs against node-postgres (server) or PGlite (browser).
 import type {
   HeapItem,
   HeapPage,
@@ -9,13 +9,15 @@ import type {
   Snapshot,
   TableStats,
   WalRecord,
-} from "../shared/types.js";
+} from "./types.js";
 
 export const TABLE = "users";
 const MAX_HEAP_PAGES = 8;
 const MAX_INDEX_PAGES = 6;
 
-type Q = Pick<pg.ClientBase, "query">;
+/** Minimal query interface satisfied by both node-postgres and PGlite. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Q = { query<R = any>(sql: string, params?: unknown[]): Promise<{ rows: R[] }> };
 
 /* ------------------------------------------------------------------ */
 /* infomask bits (src/include/access/htup_details.h)                   */
@@ -38,31 +40,41 @@ const LP_FLAGS: LpFlag[] = ["unused", "normal", "redirect", "dead"];
 /* datum decoding — enough for the demo table's int / text / bool cols  */
 /* ------------------------------------------------------------------ */
 
+const utf8 = new TextDecoder();
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+const fromHex = (h: string) => {
+  const clean = h.replace(/^\\x/, "").replace(/\s+/g, "");
+  const out = new Uint8Array(clean.length >> 1);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  return out;
+};
+const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+
 /** Decode a varlena datum (with its header) to a UTF-8 string. */
-function decodeVarlena(buf: Buffer): string {
+function decodeVarlena(buf: Uint8Array): string {
   if (buf.length === 0) return "";
   const b0 = buf[0];
   if (b0 === 0x01) return "⟨toasted: stored out of line⟩";
   if (b0 & 0x01) {
     // 1-byte header: length (incl. header) in the upper 7 bits
     const len = b0 >> 1;
-    return buf.subarray(1, Math.min(len, buf.length)).toString("utf8");
+    return utf8.decode(buf.subarray(1, Math.min(len, buf.length)));
   }
-  const hdr = buf.readUInt32LE(0);
+  const hdr = view(buf).getUint32(0, true);
   if (hdr & 0x02) return "⟨compressed inline⟩";
   const len = hdr >>> 2;
-  return buf.subarray(4, Math.min(len, buf.length)).toString("utf8");
+  return utf8.decode(buf.subarray(4, Math.min(len, buf.length)));
 }
 
-function decodeDatum(buf: Buffer | null, type: string): string | null {
+function decodeDatum(buf: Uint8Array | null, type: string): string | null {
   if (buf === null) return null;
   switch (type) {
     case "integer":
-      return buf.length >= 4 ? String(buf.readInt32LE(0)) : buf.toString("hex");
+      return buf.length >= 4 ? String(view(buf).getInt32(0, true)) : hex(buf);
     case "bigint":
-      return buf.length >= 8 ? buf.readBigInt64LE(0).toString() : buf.toString("hex");
+      return buf.length >= 8 ? view(buf).getBigInt64(0, true).toString() : hex(buf);
     case "smallint":
-      return buf.length >= 2 ? String(buf.readInt16LE(0)) : buf.toString("hex");
+      return buf.length >= 2 ? String(view(buf).getInt16(0, true)) : hex(buf);
     case "boolean":
       return buf[0] ? "true" : "false";
     case "text":
@@ -70,26 +82,24 @@ function decodeDatum(buf: Buffer | null, type: string): string | null {
     case "name":
       return decodeVarlena(buf);
     default:
-      return `\\x${buf.toString("hex")}`;
+      return `\\x${hex(buf)}`;
   }
 }
 
 /** btree `data` column is space-separated hex of the key datum(s), padded to MAXALIGN. */
 function decodeIndexKey(hex: string | null, type: string): string {
   if (!hex) return "−∞";
-  const buf = Buffer.from(hex.replace(/\s+/g, ""), "hex");
-  return decodeDatum(buf, type) ?? "NULL";
+  return decodeDatum(fromHex(hex), type) ?? "NULL";
 }
 
-/** pageinspect bytea[] may arrive as Buffer[] or as Postgres text. */
-function toBuffers(attrs: unknown): (Buffer | null)[] | null {
+/** pageinspect bytea[] may arrive as Uint8Array[] (Buffer is one) or as Postgres hex text. */
+function toBuffers(attrs: unknown): (Uint8Array | null)[] | null {
   if (attrs == null) return null;
   if (Array.isArray(attrs)) {
     return attrs.map((a) => {
       if (a == null) return null;
-      if (Buffer.isBuffer(a)) return a;
-      const s = String(a);
-      return Buffer.from(s.startsWith("\\x") ? s.slice(2) : s, "hex");
+      if (a instanceof Uint8Array) return a;
+      return fromHex(String(a));
     });
   }
   return null;
@@ -340,8 +350,10 @@ export async function snapshot(q: Q): Promise<Snapshot> {
     await stats(q),
     await q.query<{ lsn: string }>(`SELECT pg_current_wal_insert_lsn()::text AS lsn`),
   ];
+  const ver = await q.query<{ v: string }>(`SELECT current_setting('server_version') AS v`);
   return {
     table: TABLE,
+    serverVersion: ver.rows[0]?.v,
     columns: cols,
     pages,
     indexes: idx,

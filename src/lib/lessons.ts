@@ -22,7 +22,7 @@ export type RegionId =
 export type Lesson = {
   id: string;
   title: string;
-  /** must match an id from GET /api/presets */
+  /** must match an id in shared/presets.ts */
   presetId: string;
   why: string;
   lookFor: string[];
@@ -161,13 +161,13 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: "bulk",
-    title: "Insert 60 rows",
+    title: "Insert 100 rows",
     presetId: "bulk",
     why: "With fillfactor 70, inserts stop using a page once it's 70% full, leaving room for future HOT updates. The rest spill onto a new page.",
     lookFor: [
       "A second heap page appears",
       "Page 0 keeps ~30% free space in reserve",
-      "Each index gains 60 entries",
+      "Each index gains 100 entries",
     ],
     takeaway: "fillfactor reserves space per page for HOT updates; inserts move to a new page when they hit it.",
     spotlight: ["stats:pages", "index:new", "pagemap:free"],

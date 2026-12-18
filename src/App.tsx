@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import type { Preset, RunResult, Snapshot } from "@shared/types";
-import { api } from "./api";
+import { api, LOST_EVENT } from "./api";
 import { diffSnapshots, itemKey } from "./lib/diff";
 import { HoverProvider } from "./lib/hover";
 import { LESSONS, lessonForPreset, type RegionId } from "./lib/lessons";
@@ -17,6 +17,7 @@ import { StatsStrip } from "./components/StatsStrip";
 import { HeapPageView } from "./components/HeapPageView";
 import { IndexStrip } from "./components/IndexStrip";
 import { EmptyState } from "./components/EmptyState";
+import { BootScreen } from "./components/BootScreen";
 import { Section } from "./components/Section";
 import { LessonCard } from "./components/LessonCard";
 import { ModeToggle, type Mode } from "./components/ModeToggle";
@@ -100,6 +101,16 @@ export default function App() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Another tab took the database over: show the "open elsewhere" screen.
+  useEffect(() => {
+    const lost = () => {
+      setOnline(false);
+      setLoadError("OPEN_ELSEWHERE");
+    };
+    window.addEventListener(LOST_EVENT, lost);
+    return () => window.removeEventListener(LOST_EVENT, lost);
+  }, []);
 
   useEffect(() => {
     if (online !== false) return;
@@ -289,14 +300,16 @@ export default function App() {
       <StageProvider value={stage}>
         <HoverProvider>
           <div className="flex h-full min-w-0 flex-col bg-ground text-dim">
-            <TopBar online={online} resetting={resetting} onReset={reset} table={snapshot?.table} />
+            <TopBar online={online} resetting={resetting} onReset={reset} table={snapshot?.table} version={snapshot?.serverVersion} />
 
             {online === false || (!snapshot && online !== null) ? (
               <main className="min-h-0 flex-1">
-                <EmptyState error={loadError} />
+                <EmptyState error={loadError} onRecovered={load} />
               </main>
             ) : !snapshot ? (
-              <main className="grid min-h-0 flex-1 place-items-center font-mono text-[12px] text-faint">connecting…</main>
+              <main className="min-h-0 flex-1">
+                <BootScreen />
+              </main>
             ) : (
               <main className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(380px,5fr)_7fr] lg:overflow-hidden">
                 {/* ---------------- left ---------------- */}

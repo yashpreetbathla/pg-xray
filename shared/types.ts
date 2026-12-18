@@ -84,6 +84,7 @@ export type TableStats = {
 
 export type Snapshot = {
   table: string;
+  serverVersion?: string;
   columns: { name: string; type: string }[];
   pages: HeapPage[];
   indexes: IndexInfo[];

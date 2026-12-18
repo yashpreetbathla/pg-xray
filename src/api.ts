@@ -1,36 +1,15 @@
-import type { Preset, RunResult, Snapshot } from "@shared/types";
+// The UI's data layer. Everything runs in this tab: real Postgres via PGlite (WASM),
+// persisted in IndexedDB. No server, no install.
+import { engine, LOST_EVENT, OPEN_ELSEWHERE } from "./engine/engine";
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  if (!res.ok) {
-    let msg = `${res.status} ${res.statusText}`;
-    try {
-      const body = (await res.json()) as { error?: string };
-      if (body?.error) msg = body.error;
-    } catch {
-      /* not json */
-    }
-    throw new ApiError(msg, res.status);
-  }
-  return (await res.json()) as T;
-}
+export { LOST_EVENT, OPEN_ELSEWHERE };
 
 export const api = {
-  snapshot: () => request<Snapshot>("/api/snapshot"),
-  presets: () => request<Preset[]>("/api/presets"),
-  run: (sql: string) =>
-    request<RunResult>("/api/run", { method: "POST", body: JSON.stringify({ sql }) }),
-  reset: () => request<Snapshot>("/api/reset", { method: "POST" }),
+  ready: engine.ready,
+  snapshot: engine.snapshot,
+  presets: engine.presets,
+  run: engine.run,
+  reset: engine.reset,
+  wipe: engine.wipe,
+  takeOver: engine.takeOver,
 };

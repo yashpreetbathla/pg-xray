@@ -5,9 +5,10 @@ type Props = {
   resetting: boolean;
   onReset: () => void;
   table?: string;
+  version?: string;
 };
 
-export function TopBar({ online, resetting, onReset, table = "users" }: Props) {
+export function TopBar({ online, resetting, onReset, table = "users", version }: Props) {
   return (
     <header className="flex h-14 shrink-0 items-center border-b border-rule px-5">
       <div className="flex flex-1 items-center gap-2.5">
@@ -21,7 +22,7 @@ export function TopBar({ online, resetting, onReset, table = "users" }: Props) {
       </div>
 
       <div className="hidden font-mono text-[11px] text-faint md:block">
-        postgres 17 · db xray · table {table}
+        postgres {version ? version.split(" ")[0] : "…"} · running in your browser · table {table}
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-5">
@@ -29,15 +30,15 @@ export function TopBar({ online, resetting, onReset, table = "users" }: Props) {
           {online ? (
             <>
               <span className="pulse-square block h-2 w-2 bg-lemon" aria-hidden />
-              <span className="text-dim">connected</span>
+              <span className="text-dim">postgres ready</span>
             </>
           ) : online === false ? (
             <>
               <span className="block h-2 w-2 border border-faint" aria-hidden />
-              <span className="text-faint">offline — run npm start</span>
+              <span className="text-faint">postgres not running here</span>
             </>
           ) : (
-            <span className="text-faint">connecting…</span>
+            <span className="text-faint">booting postgres…</span>
           )}
         </div>
         <button type="button" className="btn-secondary" onClick={onReset} disabled={resetting || !online}>
