@@ -35,6 +35,62 @@ It's a static site: `npm run build` → `dist/`. Every push to `main` builds and
 to GitHub Pages via `.github/workflows/deploy.yml` (set *Settings → Pages → Source* to
 **GitHub Actions** once).
 
+## Architecture
+
+Everything runs in one browser tab. There is no backend: GitHub Pages only serves static files.
+
+```mermaid
+flowchart LR
+  subgraph Tab["Your browser tab"]
+    direction LR
+    UI["React UI<br/>tour · page map · tuple cards<br/>index strip · WAL stream · narrator"]
+    API["src/api.ts"]
+    ENG["Engine<br/>src/engine/engine.ts<br/>boot · run · snapshot · reset"]
+    INS["Inspector<br/>shared/inspect.ts<br/>decodes pages, tuples, WAL"]
+    subgraph PG["Postgres 19 in WebAssembly (PGlite)"]
+      direction TB
+      T[("users table<br/>+ 2 btree indexes")]
+      EXT["pageinspect<br/>pg_walinspect<br/>pg_visibility"]
+    end
+    UI -->|"run(sql)"| API --> ENG
+    ENG -->|SQL| PG
+    ENG --> INS -->|"inspection queries"| EXT
+    EXT -. reads .-> T
+    ENG -->|"RunResult<br/>before · after · WAL"| UI
+  end
+  IDB[("IndexedDB<br/>data directory")]
+  LOCK{{"Web Lock<br/>one tab owns the DB"}}
+  PG <-->|persists| IDB
+  ENG --- LOCK
+```
+
+What happens when you click **Run this step**:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor You
+  participant UI as React UI
+  participant E as Engine
+  participant PG as Postgres (WASM)
+  You->>UI: Run this step
+  UI->>E: run(sql)
+  E->>PG: snapshot: page header, line pointers, tuples, index entries, VM bits, stats
+  E->>PG: remember start LSN
+  E->>PG: run your SQL
+  E->>PG: ROLLBACK (never leak an open transaction)
+  E->>PG: remember end LSN, then force a WAL flush
+  E->>PG: read WAL records between the two LSNs
+  E->>PG: snapshot again
+  E-->>UI: before + after + WAL records
+  UI->>UI: diff the two snapshots
+  UI-->>You: animate the changes and explain each WAL record in plain English
+```
+
+The **diff** is the trick: the UI never guesses. It compares the raw page before and after the
+statement, and narrates exactly the line pointers, tuples, index entries and WAL records
+that changed.
+
 ## How it sees inside
 
 | What you see        | Where it comes from |
