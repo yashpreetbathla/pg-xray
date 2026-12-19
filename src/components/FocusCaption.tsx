@@ -37,7 +37,7 @@ export function FocusCaption({
           onMouseEnter={() => onPause(true)}
           onMouseLeave={() => onPause(false)}
           onPointerDown={(e) => e.stopPropagation()}
-          className="pointer-events-auto relative w-full max-w-[620px] border border-lemon/40 bg-panel shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+          className="pointer-events-auto relative w-full max-w-[620px] border border-lemon/40 bg-panel shadow-[0_20px_60px_rgb(var(--ground)/0.7)]"
           role="status"
           aria-live="polite"
         >

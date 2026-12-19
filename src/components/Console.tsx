@@ -68,7 +68,7 @@ export function Console({ sql, onChange, onRun, running, disabled, error, meta }
           type="button"
           onClick={onRun}
           disabled={disabled || running || !sql.trim()}
-          className="inline-flex h-10 items-center gap-2 bg-lemon px-4 text-[14px] font-medium text-black transition-opacity duration-200 ease-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-10 items-center gap-2 bg-lemon px-4 text-[14px] font-medium text-ground transition-opacity duration-200 ease-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {running ? "Running…" : "Run"}
           <span className="font-mono text-[12px] opacity-60">{isMac ? "⌘↵" : "^↵"}</span>

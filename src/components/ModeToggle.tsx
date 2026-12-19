@@ -19,7 +19,7 @@ export function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode)
             role="tab"
             aria-selected={on}
             onClick={() => onChange(o.id)}
-            className={`relative h-8 px-4 text-[13px] transition-colors duration-200 ${on ? "text-black" : "text-dim hover:text-bone"}`}
+            className={`relative h-8 px-4 text-[13px] transition-colors duration-200 ${on ? "text-ground" : "text-dim hover:text-bone"}`}
           >
             {on ? (
               <motion.span layoutId="mode-pill" className="absolute inset-0 bg-lemon" transition={{ duration: 0.4, ease: EASE }} />

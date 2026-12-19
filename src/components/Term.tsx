@@ -46,7 +46,7 @@ export function Term({ k, children, className = "" }: { k: string; children?: Re
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18, ease: EASE }}
-              className="pointer-events-none fixed z-[60] w-max max-w-[240px] border border-rule-strong bg-well px-3 py-2.5 text-left shadow-[0_8px_24px_rgba(0,0,0,0.6)]"
+              className="pointer-events-none fixed z-[60] w-max max-w-[240px] border border-rule-strong bg-well px-3 py-2.5 text-left shadow-[0_8px_24px_rgb(var(--ground)/0.6)]"
               style={{ left: pos.x, top: pos.y, transform: pos.above ? "translateY(-100%)" : undefined }}
             >
               <div className="mb-1 font-mono text-[11px] text-lemon">{entry.term}</div>

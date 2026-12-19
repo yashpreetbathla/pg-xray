@@ -361,7 +361,8 @@ export default function App() {
   const walOpen = !simple || walOpenUser || walBeat;
 
   return (
-    <MotionConfig reducedMotion="user">
+    // Simple view: framer skips every movement (slides, scale, layout jumps) and keeps only fades.
+    <MotionConfig reducedMotion={simple ? "always" : "user"}>
       <StageProvider value={stage}>
         <HoverProvider>
           <div className="flex h-full min-w-0 flex-col bg-ground text-dim">
@@ -527,7 +528,7 @@ export default function App() {
             onNext={nextBeat}
             onSkip={endFocus}
           />
-          <Flights run={lastRun} origin={origin.current} />
+          {simple ? null : <Flights run={lastRun} origin={origin.current} />}
           <HoverLink />
         </HoverProvider>
       </StageProvider>

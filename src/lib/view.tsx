@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 /** Simple (default) hides low-level detail so a lesson's point stands out; Detailed shows everything. */
 export type ViewMode = "simple" | "detailed";
@@ -16,6 +16,9 @@ const Ctx = createContext<{ view: ViewMode; setView: (v: ViewMode) => void }>({ 
 
 export function ViewProvider({ children }: { children: ReactNode }) {
   const [view, set] = useState<ViewMode>(read);
+  useEffect(() => {
+    document.documentElement.dataset.view = view;
+  }, [view]);
   const setView = (v: ViewMode) => {
     set(v);
     try {

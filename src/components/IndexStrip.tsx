@@ -29,7 +29,7 @@ function Entry({ it, isNew, died, spot }: { it: IndexItem; isNew: boolean; died:
         onBlur={() => setTid(null)}
         className={`relative flex flex-col items-start border px-2 py-1 text-left font-mono text-[11px] leading-[16px] transition-[border-color,background-color,box-shadow] duration-200 ${
           on
-            ? "border-lemon bg-lemon/10 shadow-[0_0_14px_rgba(251,255,201,0.25)]"
+            ? "border-lemon bg-lemon/10 shadow-[0_0_14px_rgb(var(--lemon)/0.25)]"
             : it.dead
               ? "border-rule text-faint"
               : "border-rule-strong"

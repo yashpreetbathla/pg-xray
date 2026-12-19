@@ -63,7 +63,7 @@ export function Flights({ run, origin }: { run: RunResult | null; origin: HTMLEl
         f.kind === "send" ? (
           <motion.div
             key={f.id}
-            className="absolute left-0 top-0 h-2 w-2 bg-lemon shadow-[0_0_16px_4px_rgba(251,255,201,0.45)]"
+            className="absolute left-0 top-0 h-2 w-2 bg-lemon shadow-[0_0_16px_4px_rgb(var(--lemon)/0.45)]"
             initial={{ x: f.x0 - 4, y: f.y0 - 4, opacity: 0, scale: 0.6 }}
             animate={{ x: [0, 0.15, 0.8, 1].map((k) => f.x0 - 4 + (f.x1 - f.x0) * k), y: [0, 0.15, 0.8, 1].map((k) => f.y0 - 4 + (f.y1 - f.y0) * k), opacity: [0, 1, 1, 0], scale: [0.6, 1.2, 1, 0.4] }}
             transition={{ duration: 0.55, ease: EASE, delay: f.delay, times: [0, 0.15, 0.8, 1] }}

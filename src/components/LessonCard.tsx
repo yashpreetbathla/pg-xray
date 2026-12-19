@@ -157,7 +157,7 @@ export function LessonCard(p: Props) {
                           initial={reduce ? false : { scale: 0, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ duration: reduce ? 0 : 0.35, ease: EASE, delay: reduce ? 0 : 0.9 + i * 0.35 }}
-                          className="grid h-3 w-3 place-items-center bg-lemon text-black"
+                          className="grid h-3 w-3 place-items-center bg-lemon text-ground"
                         >
                           <Check size={9} strokeWidth={3} />
                         </motion.span>
@@ -208,7 +208,7 @@ export function LessonCard(p: Props) {
               className={
                 p.ran
                   ? "btn-secondary h-10 whitespace-nowrap"
-                  : "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 sm:px-5 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  : "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 sm:px-5 text-[14px] font-medium text-ground transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               }
             >
               {p.running ? "Running…" : p.ran ? <>Run<span className="hidden sm:inline"> again</span></> : <>Run<span className="hidden sm:inline"> this step</span></>}
@@ -219,7 +219,7 @@ export function LessonCard(p: Props) {
               onClick={last ? p.onFreePlay : p.onNext}
               className={
                 p.ran
-                  ? "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 text-[14px] font-medium text-black transition-opacity duration-200 hover:opacity-90 sm:px-5"
+                  ? "inline-flex h-10 items-center gap-2 whitespace-nowrap bg-lemon px-4 text-[14px] font-medium text-ground transition-opacity duration-200 hover:opacity-90 sm:px-5"
                   : "btn-secondary h-10 whitespace-nowrap"
               }
             >

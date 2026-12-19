@@ -4,11 +4,14 @@ import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import App from "./App";
 import { ViewProvider } from "./lib/view";
+import { ThemeProvider } from "./lib/theme";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ViewProvider>
-      <App />
-    </ViewProvider>
+    <ThemeProvider>
+      <ViewProvider>
+        <App />
+      </ViewProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

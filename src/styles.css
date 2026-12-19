@@ -3,17 +3,37 @@
 @tailwind utilities;
 
 :root {
-  --ground: #000;
-  --well: #181816;
-  --panel: #1f201c;
-  --rule: #30312b;
-  --rule-strong: #46463e;
-  --bone: #f0f1e9;
-  --dim: #a0a196;
-  --faint: #88897f;
-  --lemon: #fbffc9;
+  /* RGB channels, so Tailwind alpha modifiers (text-lemon/80) keep working */
+  --ground: 0 0 0;
+  --well: 24 24 22;
+  --panel: 31 32 28;
+  --rule: 48 49 43;
+  --rule-strong: 70 70 62;
+  --bone: 240 241 233;
+  --dim: 160 161 150;
+  --faint: 136 137 127;
+  --lemon: 251 255 201;
+  /* page-map row blocks and the text drawn on them */
+  --tuple: 240 241 233;
+  --tuple-ink: 0 0 0;
   --ease: cubic-bezier(.23, 1, .32, 1);
   color-scheme: dark;
+}
+
+/* Light theme: follows the system unless the visitor picks one (ThemeToggle) */
+:root[data-theme="light"] {
+  --ground: 250 250 246;
+  --well: 240 240 233;
+  --panel: 233 233 224;
+  --rule: 221 221 210;
+  --rule-strong: 190 190 177;
+  --bone: 20 20 15;
+  --dim: 72 72 63;
+  --faint: 100 100 90;
+  --lemon: 104 112 0;
+  --tuple: 196 196 184;
+  --tuple-ink: 20 20 15;
+  color-scheme: light;
 }
 
 html,
@@ -24,8 +44,8 @@ body,
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--dim);
+  background: rgb(var(--ground));
+  color: rgb(var(--dim));
   font-family: Satoshi, ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
@@ -38,7 +58,7 @@ body {
 }
 
 ::selection {
-  background: var(--lemon);
+  background: rgb(var(--lemon));
   color: #000;
 }
 
@@ -48,25 +68,25 @@ h3,
 h4 {
   font-weight: 400;
   letter-spacing: -0.045em;
-  color: var(--bone);
+  color: rgb(var(--bone));
 }
 
 :focus-visible {
-  outline: 1px solid var(--lemon);
+  outline: 1px solid rgb(var(--lemon));
   outline-offset: 2px;
 }
 
 /* thin, quiet scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-color: rgb(var(--rule-strong)) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: var(--rule-strong);
+  background: rgb(var(--rule-strong));
 }
 *::-webkit-scrollbar-track {
   background: transparent;
@@ -91,10 +111,10 @@ h4 {
 }
 
 .hatch {
-  background-color: var(--ground);
+  background-color: rgb(var(--ground));
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--rule) 0 1px,
+    rgb(var(--rule)) 0 1px,
     transparent 1px 6px
   );
 }
@@ -102,7 +122,7 @@ h4 {
 .strike {
   background-image: repeating-linear-gradient(
     45deg,
-    rgba(160, 161, 150, 0.55) 0 1px,
+    rgb(var(--dim) / 0.55) 0 1px,
     transparent 1px 4px
   );
 }
@@ -148,17 +168,17 @@ h4 {
 
 /* ---------- spotlight: a lemon outline that breathes twice ---------- */
 @keyframes xr-spot {
-  0% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0), 0 0 0 0 rgba(251, 255, 201, 0); }
-  20% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 1), 0 0 0 5px rgba(251, 255, 201, 0.14); }
-  50% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0.55), 0 0 0 2px rgba(251, 255, 201, 0.04); }
-  70% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 1), 0 0 0 5px rgba(251, 255, 201, 0.14); }
-  100% { box-shadow: 0 0 0 1px rgba(251, 255, 201, 0.0), 0 0 0 0 rgba(251, 255, 201, 0); }
+  0% { box-shadow: 0 0 0 1px rgb(var(--lemon) / 0), 0 0 0 0 rgb(var(--lemon) / 0); }
+  20% { box-shadow: 0 0 0 1px rgb(var(--lemon) / 1), 0 0 0 5px rgb(var(--lemon) / 0.14); }
+  50% { box-shadow: 0 0 0 1px rgb(var(--lemon) / 0.55), 0 0 0 2px rgb(var(--lemon) / 0.04); }
+  70% { box-shadow: 0 0 0 1px rgb(var(--lemon) / 1), 0 0 0 5px rgb(var(--lemon) / 0.14); }
+  100% { box-shadow: 0 0 0 1px rgb(var(--lemon) / 0.0), 0 0 0 0 rgb(var(--lemon) / 0); }
 }
 .spotlight {
   animation: xr-spot 2.6s var(--ease) both;
 }
 .spotlight-outline {
-  outline: 1px solid rgba(251, 255, 201, 0.9);
+  outline: 1px solid rgb(var(--lemon) / 0.9);
   outline-offset: 3px;
   animation: xr-spot 2.6s var(--ease) both;
 }
@@ -183,15 +203,15 @@ h4 {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 30%, rgba(251, 255, 201, 0.08) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgb(var(--lemon) / 0.08) 50%, transparent 70%);
   animation: xr-shimmer 1.6s var(--ease) 0.4s 2 both;
 }
 
 /* camera flash for FPI rows */
 @keyframes xr-flash {
-  0% { background-color: rgba(255, 255, 255, 0.9); }
-  25% { background-color: rgba(251, 255, 201, 0.45); }
-  100% { background-color: rgba(251, 255, 201, 0); }
+  0% { background-color: rgb(var(--bone) / 0.9); }
+  25% { background-color: rgb(var(--lemon) / 0.45); }
+  100% { background-color: rgb(var(--lemon) / 0); }
 }
 .camera-flash {
   animation: xr-flash 0.9s var(--ease) both;
@@ -203,7 +223,7 @@ h4 {
   to { background-position: 24px 24px; }
 }
 .dotgrid {
-  background-image: radial-gradient(rgba(240, 241, 233, 0.07) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(var(--bone) / 0.07) 1px, transparent 1.2px);
   background-size: 24px 24px;
   animation: xr-drift 40s linear infinite;
 }
@@ -230,6 +250,15 @@ h4 {
 }
 @media (prefers-reduced-motion: reduce) {
   .spotlight {
-    box-shadow: 0 0 0 1px var(--lemon);
+    box-shadow: 0 0 0 1px rgb(var(--lemon));
   }
+}
+
+/* Simple view: no looping or sliding motion, only fades */
+html[data-view="simple"] .sweep,
+html[data-view="simple"] .hatch-move,
+html[data-view="simple"] .shimmer::after,
+html[data-view="simple"] .dotgrid,
+html[data-view="simple"] .pulse-square {
+  animation: none !important;
 }

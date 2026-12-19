@@ -90,7 +90,7 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
       className={`relative flex ${simple ? "min-h-0" : "min-h-[150px]"} flex-col gap-2 p-3 font-mono text-[11.5px] leading-[18px] transition-colors duration-200 ${
         on ? "!bg-panel" : ""
       } ${spot ? "spotlight z-[1]" : ""}`}
-      style={{ boxShadow: on ? "inset 0 0 0 1px #fbffc9" : undefined }}
+      style={{ boxShadow: on ? "inset 0 0 0 1px rgb(var(--lemon))" : undefined }}
     >
       {/* changed this run: lemon outline that fades over 2.5s, plus a tiny pop */}
       {change === "changed" || change === "new" || change === "removed" ? (
@@ -178,7 +178,7 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
 
       {chainTo != null || item.lpFlag === "redirect" || offPage ? (
         <div className="flex flex-wrap gap-1">
-          {chainTo != null ? <LinkChip blkno={blkno} target={chainTo} label={`→ lp ${chainTo}`} /> : null}
+          {chainTo != null ? <LinkChip blkno={blkno} target={chainTo} label={simple ? `newer version → lp ${chainTo}` : `→ lp ${chainTo}`} /> : null}
           {item.lpFlag === "redirect" && item.redirectTo != null ? (
             <LinkChip blkno={blkno} target={item.redirectTo} label={`→ lp ${item.redirectTo}`} />
           ) : null}

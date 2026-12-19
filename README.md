@@ -18,6 +18,10 @@ IndexedDB. No server, no install, nothing to configure.
 |---|---|
 | ![Narrator and WAL records for an UPDATE](docs/wal-narrator.jpg) | ![VACUUM: dead tuples gone, line pointers unused or redirected, page all-visible](docs/vacuum.jpg) |
 
+Light and dark themes (dark is the default; the toggle is in the top bar):
+
+![VACUUM lesson in the light theme](docs/light-theme.jpg)
+
 ## Run it locally
 
 ```bash

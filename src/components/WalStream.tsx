@@ -1,3 +1,4 @@
+import { tok, useTheme } from "@/lib/theme";
 import { useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import type { RunResult, WalRecord } from "@shared/types";
@@ -32,6 +33,7 @@ function Typed({ text, delay, instant }: { text: string; delay: number; instant:
 }
 
 function Row({ r, delay, spot }: { r: WalRecord; delay: number; spot: boolean }) {
+  useTheme();
   const [open, setOpen] = useState(false);
   const { instant } = useStage();
   const label = `${r.rmgr}/${r.type}`;
@@ -49,8 +51,8 @@ function Row({ r, delay, spot }: { r: WalRecord; delay: number; spot: boolean })
       <motion.span
         aria-hidden
         className="absolute inset-y-0 left-0 w-[2px]"
-        initial={instant ? false : { backgroundColor: "#fbffc9" }}
-        animate={{ backgroundColor: open ? "#fbffc9" : r.background ? "rgba(48,49,43,0.5)" : "#30312b" }}
+        initial={instant ? false : { backgroundColor: tok("lemon") }}
+        animate={{ backgroundColor: open ? tok("lemon") : r.background ? tok("rule", 0.5) : tok("rule") }}
         transition={{ duration: instant ? 0 : 0.9, ease: EASE, delay: instant ? 0 : delay + 0.15 }}
       />
       <button

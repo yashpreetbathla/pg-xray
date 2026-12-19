@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useSimple } from "@/lib/view";
-import { RotateCcw } from "lucide-react";
+import { Moon, RotateCcw, Sun } from "lucide-react";
+import { useTheme } from "@/lib/theme";
 import { EASE } from "@/lib/motion";
 import { useView, type ViewMode } from "@/lib/view";
 
@@ -22,7 +23,7 @@ function ViewSwitch() {
             aria-checked={on}
             title={o.hint}
             onClick={() => setView(o.id)}
-            className={`relative h-7 px-2.5 transition-colors sm:px-3 duration-200 ${on ? "text-black" : "text-faint hover:text-bone"}`}
+            className={`relative h-7 px-2.5 transition-colors sm:px-3 duration-200 ${on ? "text-ground" : "text-faint hover:text-bone"}`}
           >
             {on ? <motion.span layoutId="view-pill" className="absolute inset-0 bg-bone" transition={{ duration: 0.35, ease: EASE }} /> : null}
             <span className="relative">{o.label}</span>
@@ -30,6 +31,17 @@ function ViewSwitch() {
         );
       })}
     </div>
+  );
+}
+
+function ThemeButton() {
+  const { theme, toggle } = useTheme();
+  const next = theme === "light" ? "dark" : "light";
+  const Icon = theme === "light" ? Moon : Sun;
+  return (
+    <button type="button" className="btn-secondary" onClick={toggle} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
+      <Icon size={13} strokeWidth={1.5} />
+    </button>
   );
 }
 
@@ -48,7 +60,7 @@ export function TopBar({ online, resetting, onReset, table = "users", version }:
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <span
           aria-hidden
-          className="grid h-[18px] w-[18px] place-items-center bg-lemon font-mono text-[12px] font-bold leading-none text-black"
+          className="grid h-[18px] w-[18px] place-items-center bg-lemon font-mono text-[12px] font-bold leading-none text-ground"
         >
           X
         </span>
@@ -76,6 +88,7 @@ export function TopBar({ online, resetting, onReset, table = "users", version }:
             <span className="text-faint">booting postgres…</span>
           )}
         </div>
+        <ThemeButton />
         <button type="button" className="btn-secondary" onClick={onReset} disabled={resetting || !online} aria-label="reset table" title="reset table">
           <RotateCcw size={13} strokeWidth={1.5} className={resetting ? "animate-spin motion-reduce:animate-none" : ""} />
           <span className="hidden sm:inline">reset table</span>

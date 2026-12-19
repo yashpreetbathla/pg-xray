@@ -1,3 +1,4 @@
+import { tok, useTheme } from "@/lib/theme";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { HeapPage } from "@shared/types";
@@ -29,6 +30,7 @@ function curve(a: DOMRect, b: DOMRect, base: DOMRect) {
 }
 
 export function TupleGrid({ page, diff, spotFor }: { page: HeapPage; diff: SnapshotDiff | null; spotFor: (key: string) => boolean }) {
+  useTheme();
   const { seq, instant } = useStage();
   const { tid: hovered } = useHover();
   const wrap = useRef<HTMLDivElement>(null);
@@ -86,7 +88,10 @@ export function TupleGrid({ page, diff, spotFor }: { page: HeapPage; diff: Snaps
   }, [page, diff, items.length]);
 
   const crowded = simple || arrows.length > MAX_ALWAYS;
-  const shown = crowded
+  // Simple view draws no curves: hovering "→ lp N" outlines the target card instead.
+  const shown = simple
+    ? []
+    : crowded
     ? arrows.filter((a) => hovered === tidKey(page.blkno, a.from) || hovered === tidKey(page.blkno, a.to))
     : arrows;
 
@@ -136,7 +141,7 @@ export function TupleGrid({ page, diff, spotFor }: { page: HeapPage; diff: Snaps
         <svg className="pointer-events-none absolute inset-0 z-[2] overflow-visible" width={box.w} height={box.h} aria-hidden>
           {shown.map((a) => {
             const on = hovered === tidKey(page.blkno, a.from) || hovered === tidKey(page.blkno, a.to);
-            const stroke = on ? "#fbffc9" : a.kind === "redirect" ? "rgba(251,255,201,0.45)" : "rgba(251,255,201,0.6)";
+            const stroke = on ? tok("lemon") : a.kind === "redirect" ? tok("lemon", 0.45) : tok("lemon", 0.6);
             const key = `${a.from}-${a.to}-${a.fresh ? seq : 0}-${instant ? 1 : 0}`;
             const delay = crowded ? 0 : a.fresh ? T.cards + 0.3 : 0.2;
             return (

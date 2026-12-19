@@ -15,9 +15,9 @@ type Props = { page: HeapPage; prevPage?: HeapPage; diff: SnapshotDiff | null };
 function tupleClass(state: TupleState) {
   switch (state) {
     case "live":
-      return "bg-bone/85";
+      return "bg-tuple/85";
     case "heapOnly":
-      return "bg-bone border-t-2 border-lemon";
+      return "bg-tuple border-t-2 border-lemon";
     case "dead":
       return "bg-dim/30 strike grayscale";
     default:
@@ -208,7 +208,7 @@ export function PageMap({ page, prevPage, diff }: Props) {
                 {...bind(k)}
                 title={`lp ${it.lp} · ${it.lpFlag}${it.lpFlag === "normal" ? ` → off ${it.lpOff}, len ${it.lpLen}` : ""}${it.redirectTo ? ` → lp ${it.redirectTo}` : ""}`}
                 className={`absolute bottom-0 top-3 transition-colors duration-300 ${on ? "!border-lemon !bg-lemon" : lpClass(it)}`}
-                style={{ boxShadow: "inset -1px 0 0 #000" }}
+                style={{ boxShadow: "inset -1px 0 0 rgb(var(--ground))" }}
                 initial={instant ? false : { left: pct(sc.x(HEADER)), width: pct(sc.w(LP)), opacity: 0 }}
                 animate={{ left: pct(sc.x(HEADER + (it.lp - 1) * LP)), width: pct(sc.w(LP)), opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -262,7 +262,7 @@ export function PageMap({ page, prevPage, diff }: Props) {
                 {...bind(k)}
                 title={`lp ${it.lp} · off ${it.lpOff} · ${it.lpLen} B · xmin ${it.xmin} xmax ${it.xmax}`}
                 className={`absolute inset-y-0 overflow-hidden transition-[background-color,filter] duration-700 ${tupleClass(st)}`}
-                style={{ boxShadow: on ? "inset 0 0 0 1px #fbffc9, 0 0 0 1px #fbffc9" : "inset -1px 0 0 #000", zIndex: on ? 2 : 1 }}
+                style={{ boxShadow: on ? "inset 0 0 0 1px rgb(var(--lemon)), 0 0 0 1px rgb(var(--lemon))" : "inset -1px 0 0 rgb(var(--ground))", zIndex: on ? 2 : 1 }}
                 initial={instant ? false : { left: pct(sc.x(it.lpOff)), width: pct(w), y: -56, opacity: 0 }}
                 animate={{ left: pct(sc.x(it.lpOff)), width: pct(w), y: 0, opacity: 1 }}
                 exit={instant ? { opacity: 0 } : { opacity: 0, scaleY: 0.4, transition: { duration: 0.35, delay: T.page + 0.25 } }}
@@ -289,7 +289,7 @@ export function PageMap({ page, prevPage, diff }: Props) {
                 {w > 3.2 ? (
                   <span
                     className={`relative flex h-full flex-col justify-between px-1 py-1 font-mono text-[9.5px] leading-3 ${
-                      st === "dead" ? "text-dim" : "text-black/70"
+                      st === "dead" ? "text-dim" : "text-tuple-ink/70"
                     }`}
                   >
                     <span>{it.lp}</span>
@@ -321,7 +321,7 @@ export function PageMap({ page, prevPage, diff }: Props) {
         {vacuum && !instant ? (
           <motion.div
             key={`scan-${seq}`}
-            className="pointer-events-none absolute inset-y-0 z-[4] w-px bg-lemon shadow-[0_0_12px_2px_rgba(251,255,201,0.45)]"
+            className="pointer-events-none absolute inset-y-0 z-[4] w-px bg-lemon shadow-[0_0_12px_2px_rgb(var(--lemon)/0.45)]"
             initial={{ left: "0%", opacity: 0 }}
             animate={{ left: "100%", opacity: [0, 1, 1, 0] }}
             transition={{ duration: 0.8, ease: "linear", delay: T.page, times: [0, 0.08, 0.9, 1] }}
@@ -346,7 +346,7 @@ export function PageLegend() {
   if (simple)
     return (
       <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] text-faint">
-        <span><i className={`${sw} bg-bone/85`} /> row</span>
+        <span><i className={`${sw} bg-tuple/85`} /> row</span>
         <span><i className={`${sw} strike bg-dim/30`} /> dead row</span>
         <span><i className={`${sw} hatch border border-rule`} /> free space</span>
         <span><i className={`${sw} bg-lemon`} /> just changed</span>
@@ -357,8 +357,8 @@ export function PageLegend() {
       <span><i className={`${sw} bg-panel`} /> header</span>
       <span><i className={`${sw} bg-rule-strong`} /> line pointer</span>
       <span><i className={`${sw} hatch border border-rule`} /> free</span>
-      <span><i className={`${sw} bg-bone/85`} /> visible tuple</span>
-      <span><i className={`${sw} border-t-2 border-lemon bg-bone`} /> heap-only (HOT)</span>
+      <span><i className={`${sw} bg-tuple/85`} /> visible tuple</span>
+      <span><i className={`${sw} border-t-2 border-lemon bg-tuple`} /> heap-only (HOT)</span>
       <span><i className={`${sw} strike bg-dim/30`} /> dead, still on page</span>
       <span><i className={`${sw} bg-lemon`} /> changed this run</span>
     </div>

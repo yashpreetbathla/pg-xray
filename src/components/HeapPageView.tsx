@@ -1,3 +1,4 @@
+import { tok, useTheme } from "@/lib/theme";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HeapPage } from "@shared/types";
 import type { SnapshotDiff } from "@/lib/diff";
@@ -35,12 +36,13 @@ function LsnChip({ lsn }: { lsn: string }) {
 }
 
 function VmBit({ on, label, termKey }: { on: boolean; label: string; termKey: string }) {
+  useTheme();
   return (
     <span className="chip" title={`visibility map: ${label} = ${on}`}>
       <motion.i
         className="block h-2 w-2 border border-lemon"
         initial={false}
-        animate={{ backgroundColor: on ? "#fbffc9" : "rgba(0,0,0,0)" }}
+        animate={{ backgroundColor: on ? tok("lemon") : tok("ground", 0) }}
         transition={{ duration: 0.4, ease: EASE }}
       />
       <Term k={termKey}>{label}</Term>
