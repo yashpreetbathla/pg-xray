@@ -11,6 +11,16 @@ type Props = {
   meta?: string | null;
 };
 
+/** Plain-English nudge for the mistakes newcomers hit most. */
+function hint(error: string): string | null {
+  if (/null value in column "id"/.test(error))
+    return "Tip: this table has no automatic id, so include one, e.g. VALUES (7, 'zed', 'zed@x.dev', 5).";
+  if (/duplicate key value/.test(error)) return "Tip: that id already exists. Pick a new one, or reset the table.";
+  if (/relation ".*" does not exist/.test(error)) return "Tip: the table here is called users.";
+  if (/column ".*" does not exist/.test(error)) return "Tip: the columns are id, name, email and score.";
+  return null;
+}
+
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 export function Console({ sql, onChange, onRun, running, disabled, error, meta }: Props) {
@@ -77,7 +87,10 @@ export function Console({ sql, onChange, onRun, running, disabled, error, meta }
       {error ? (
         <div role="alert" className="flex gap-3 border-t border-rule-strong bg-well px-3 py-2.5 font-mono text-[12px] leading-[18px]">
           <span className="shrink-0 text-faint">postgres said</span>
-          <span className="text-bone/90">{error}</span>
+          <span className="min-w-0 text-bone/90">
+            {error}
+            {hint(error) ? <span className="mt-1.5 block text-lemon/90">{hint(error)}</span> : null}
+          </span>
         </div>
       ) : null}
     </Terminal>
