@@ -62,7 +62,8 @@ export const LESSONS: Lesson[] = [
     presetId: "hot-update",
     why: "Postgres never updates in place: an UPDATE writes a whole new tuple version. If no indexed column changed and the page has room, it's a HOT update.",
     lookFor: [
-      "The old tuple gets an xmax and a HOT ↗ flag; its ctid now points to the new version",
+      "The old tuple gets an xmax and a HOT ↗ flag; its t_ctid now points to the new version",
+      "The row's ctid still changes (lp 1 → lp 6); HOT only means no index entry was added",
       "The new card is heap-only (lemon top edge in the page map)",
       "The index strip doesn't change at all",
     ],

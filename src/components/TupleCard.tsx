@@ -123,7 +123,13 @@ export const TupleCard = forwardRef<HTMLDivElement, Props>(function TupleCard({ 
 
       {item.lpFlag === "normal" ? (
         <div className={`space-y-0.5 ${dim ? "text-dim" : "text-bone/90"}`}>
-          <Row label={<Term k="ctid">ctid</Term>}>{item.ctid ?? "—"}</Row>
+          {/* ctid = this tuple's own address (what SELECT ctid shows); t_ctid = header pointer, shown only once it points elsewhere */}
+          <Row label={<Term k="ctid">ctid</Term>}>({blkno},{item.lp})</Row>
+          {next && (next.blk !== blkno || next.off !== item.lp) ? (
+            <Row label={<Term k="tctid">t_ctid</Term>}>
+              <span className="text-lemon/90">→ {item.ctid}</span>
+            </Row>
+          ) : null}
           <Row label={<Term k="xmin">xmin</Term>}>
             {item.xmin ?? "—"}
             {f.xminFrozen ? <span className="ml-1 text-lemon/80">❄</span> : null}
