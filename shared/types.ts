@@ -9,7 +9,7 @@ export type HeapItem = {
   lpOff: number; // byte offset of the tuple inside the 8 KB page
   lpLen: number; // tuple length in bytes (0 for unused/dead/redirect)
   redirectTo: number | null; // for redirect line pointers (HOT chains), the lp it points to
-  ctid: string | null; // e.g. "(0,3)" — where the *next* version lives
+  ctid: string | null; // header t_ctid, e.g. "(0,3)": equals own address until updated, then points to the next version
   xmin: string | null;
   xmax: string | null;
   /** decoded t_infomask / t_infomask2 bits that matter for learning */
