@@ -1,8 +1,8 @@
 # pg x-ray
 
-**▶ Live demo: [yashpreetbathla.github.io/pg-xray](https://yashpreetbathla.github.io/pg-xray/)**, runs entirely in your browser, nothing to install.
+**▶ Live demo: [pg-xray.yashpreetbathla.com](https://pg-xray.yashpreetbathla.com/)**, runs entirely in your browser, nothing to install.
 
-![HOT update lesson: the old tuple is marked dead and a heap-only version lands on the same page](docs/hot-update.jpg)
+![Adding a row: linus is in the memory copy of the table, but not in the table file on disk yet](docs/journey-insert.jpg)
 
 See what every SQL statement does **inside** Postgres: the 8 KB heap page, each
 tuple's `xmin`/`xmax`, HOT chains, btree index entries, the visibility map, and the
@@ -37,9 +37,23 @@ npm run record          # re-records the journeys shipped with the site
 
 ## Screenshots
 
+**Journeys.** Pull the plug before the row is saved, and it's lost. Pull it after, and Postgres brings it back:
+
+| The power goes out | Before it was saved | After it was saved |
+|---|---|---|
+| ![The power goes out and memory is wiped](docs/journey-plug.jpg) | ![linus is gone: there was no finished note on disk](docs/journey-lost.jpg) | ![linus is back: Postgres read the note on disk](docs/journey-back.jpg) |
+
+A deleted row is crossed out, not erased:
+
+![Deleting a row: grace is crossed out in the memory copy of the table](docs/journey-delete.jpg)
+
+**The lab.** An `UPDATE` marks the old tuple dead and puts a new version on the same page:
+
+![HOT update lesson: the old tuple is marked dead and a heap-only version lands on the same page](docs/hot-update.jpg)
+
 | What the statement logged | After VACUUM |
 |---|---|
-| ![Narrator and WAL records for an UPDATE](docs/wal-narrator.jpg) | ![VACUUM: dead tuples gone, line pointers unused or redirected, page all-visible](docs/vacuum.jpg) |
+| ![WAL records for an UPDATE](docs/wal-narrator.jpg) | ![VACUUM: dead tuples gone, line pointers unused or redirected, page all-visible](docs/vacuum.jpg) |
 
 Light and dark themes (dark is the default; the toggle is in the top bar):
 
@@ -52,7 +66,7 @@ npm install
 npm start        # opens http://localhost:5173
 ```
 
-Start with the **Tour**: 11 short lessons, one click each. Reset the table any time with
+In the lab, start with the **Tour**: 11 short lessons, one click each. Reset the table any time with
 the **reset table** button. Only one tab can run the database at a time; a second tab
 offers to take it over.
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EASE } from "@/lib/motion";
 
 const KEY = "pg-xray:portfolio-banner-dismissed";
-const URL = "https://yashpreetbathla.github.io/notion-flow-portfolio/";
+const URL = "https://yashpreetbathla.com/";
 
 const dismissedBefore = () => {
   try {
