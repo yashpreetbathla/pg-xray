@@ -20,18 +20,17 @@ IndexedDB. No server, no install, nothing to configure.
 - **The lab** (`#lab`) shows pages, tuples and WAL records in full, on a Postgres running in your browser.
 
 Journeys are recordings of a real server: a
-PostgreSQL 17 fork that reports a signal at each step, from the SQL arriving
+[patched PostgreSQL 17](postgres/) that reports a signal at each step, from the SQL arriving
 to the page reaching disk. Each stop names the Postgres function that reported it.
 
 ### Follow your own SQL
 
-This needs the signal-emitting fork, `pg-xray-postgres`, which isn't published yet. With it next to
-this repo (or `PGXRAY_POSTGRES` set to its path):
+This builds the patched Postgres on your machine first:
 
 ```bash
-../pg-xray-postgres/xray/lab.sh build   # once
-npm run live                            # adds a "Your SQL" tab
-npm run record                          # re-records the journeys shipped with the site
+postgres/lab.sh build   # once, takes a few minutes
+npm run live            # adds a "Your SQL" tab
+npm run record          # re-records the journeys shipped with the site
 ```
 
 `npm run live` runs whatever you type on that local server, so it only answers this page on localhost.

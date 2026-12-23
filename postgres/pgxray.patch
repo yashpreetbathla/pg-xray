@@ -1,0 +1,866 @@
+diff --git a/src/backend/access/heap/heapam.c b/src/backend/access/heap/heapam.c
+index 6d33b5d..e57da62 100644
+--- a/src/backend/access/heap/heapam.c
++++ b/src/backend/access/heap/heapam.c
+@@ -68,6 +68,7 @@
+ #include "utils/datum.h"
+ #include "utils/injection_point.h"
+ #include "utils/inval.h"
++#include "utils/pgxray.h"
+ #include "utils/relcache.h"
+ #include "utils/snapmgr.h"
+ #include "utils/spccache.h"
+@@ -733,6 +734,11 @@ heap_prepare_pagescan(TableScanDesc sscan)
+ 	}
+ 
+ 	LockBuffer(buffer, BUFFER_LOCK_UNLOCK);
++
++	PGXRAY_REL(scan->rs_base.rs_rd->rd_locator.relNumber, "scan.page",
++			   "rel=%u\tblk=%u\tslots=%d\tvisible=%d",
++			   scan->rs_base.rs_rd->rd_locator.relNumber, block, lines,
++			   scan->rs_ntuples);
+ }
+ 
+ /*
+@@ -3176,6 +3182,11 @@ l1:
+ 	if (changingPart)
+ 		HeapTupleHeaderSetMovedPartitions(tp.t_data);
+ 
++	PGXRAY_REL(relation->rd_locator.relNumber, "tuple.deleted",
++			   "rel=%u\tblk=%u\toff=%u\txmax=%u",
++			   relation->rd_locator.relNumber, block,
++			   ItemPointerGetOffsetNumber(&tp.t_self), xid);
++
+ 	MarkBufferDirty(buffer);
+ 
+ 	/*
+@@ -4317,6 +4328,12 @@ l2:
+ 
+ 	/* record address of new tuple in t_ctid of old one */
+ 	oldtup.t_data->t_ctid = heaptup->t_self;
++	PGXRAY_REL(relation->rd_locator.relNumber, "tuple.superseded",
++			   "rel=%u\tblk=%u\toff=%u\txmax=%u\thot=%d\tnewblk=%u\tnewoff=%u",
++			   relation->rd_locator.relNumber, block,
++			   ItemPointerGetOffsetNumber(&oldtup.t_self), xid,
++			   use_hot_update, ItemPointerGetBlockNumber(&heaptup->t_self),
++			   ItemPointerGetOffsetNumber(&heaptup->t_self));
+ 
+ 	/*
+ 	 * Clear PD_ALL_VISIBLE flags and reset all visibilitymap bits. In all
+diff --git a/src/backend/access/heap/heapam_handler.c b/src/backend/access/heap/heapam_handler.c
+index 6f8b1b7..26382e3 100644
+--- a/src/backend/access/heap/heapam_handler.c
++++ b/src/backend/access/heap/heapam_handler.c
+@@ -44,6 +44,7 @@
+ #include "storage/procarray.h"
+ #include "storage/smgr.h"
+ #include "utils/builtins.h"
++#include "utils/pgxray.h"
+ #include "utils/rel.h"
+ 
+ static void reform_and_rewrite_tuple(HeapTuple tuple,
+@@ -151,6 +152,12 @@ heapam_index_fetch_tuple(struct IndexFetchTableData *scan,
+ 	bslot->base.tupdata.t_self = *tid;
+ 	LockBuffer(hscan->xs_cbuf, BUFFER_LOCK_UNLOCK);
+ 
++	PGXRAY_REL(hscan->xs_base.rel->rd_locator.relNumber, "tuple.fetched",
++			   "rel=%u\tblk=%u\toff=%u\tvisible=%d",
++			   hscan->xs_base.rel->rd_locator.relNumber,
++			   ItemPointerGetBlockNumber(tid),
++			   ItemPointerGetOffsetNumber(tid), got_heap_tuple);
++
+ 	if (got_heap_tuple)
+ 	{
+ 		/*
+diff --git a/src/backend/access/heap/hio.c b/src/backend/access/heap/hio.c
+index 0c684d9..ee519af 100644
+--- a/src/backend/access/heap/hio.c
++++ b/src/backend/access/heap/hio.c
+@@ -22,6 +22,7 @@
+ #include "storage/bufmgr.h"
+ #include "storage/freespace.h"
+ #include "storage/lmgr.h"
++#include "utils/pgxray.h"
+ 
+ 
+ /*
+@@ -69,6 +70,12 @@ RelationPutHeapTuple(Relation relation,
+ 
+ 	/* Update tuple->t_self to the actual position where it was stored */
+ 	ItemPointerSet(&(tuple->t_self), BufferGetBlockNumber(buffer), offnum);
++	PGXRAY_REL(relation->rd_locator.relNumber, "tuple.placed",
++			   "rel=%u\tblk=%u\toff=%u\tlen=%u\txmin=%u\tfree=%zu",
++			   relation->rd_locator.relNumber, BufferGetBlockNumber(buffer),
++			   offnum, tuple->t_len,
++			   HeapTupleHeaderGetRawXmin(tuple->t_data),
++			   PageGetHeapFreeSpace(pageHeader));
+ 
+ 	/*
+ 	 * Insert the correct position into CTID of the stored tuple, too (unless
+diff --git a/src/backend/access/heap/pruneheap.c b/src/backend/access/heap/pruneheap.c
+index 2841160..399ef4b 100644
+--- a/src/backend/access/heap/pruneheap.c
++++ b/src/backend/access/heap/pruneheap.c
+@@ -26,6 +26,7 @@
+ #include "miscadmin.h"
+ #include "pgstat.h"
+ #include "storage/bufmgr.h"
++#include "utils/pgxray.h"
+ #include "utils/rel.h"
+ #include "utils/snapmgr.h"
+ 
+@@ -791,6 +792,13 @@ heap_page_prune_and_freeze(Relation relation, Buffer buffer,
+ 		if (do_freeze)
+ 			heap_freeze_prepared_tuples(buffer, prstate.frozen, prstate.nfrozen);
+ 
++		PGXRAY_REL(relation->rd_locator.relNumber, "page.pruned",
++				   "rel=%u\tblk=%u\tremoved=%d\tdead=%d\tunused=%d\tredirected=%d\tfrozen=%d\tvacuum=%d",
++				   relation->rd_locator.relNumber,
++				   BufferGetBlockNumber(buffer), prstate.ndeleted,
++				   prstate.ndead, prstate.nunused, prstate.nredirected,
++				   prstate.nfrozen, reason == PRUNE_VACUUM_SCAN);
++
+ 		MarkBufferDirty(buffer);
+ 
+ 		/*
+diff --git a/src/backend/access/heap/vacuumlazy.c b/src/backend/access/heap/vacuumlazy.c
+index 086d17b..6c0d123 100644
+--- a/src/backend/access/heap/vacuumlazy.c
++++ b/src/backend/access/heap/vacuumlazy.c
+@@ -58,6 +58,7 @@
+ #include "utils/lsyscache.h"
+ #include "utils/memutils.h"
+ #include "utils/pg_rusage.h"
++#include "utils/pgxray.h"
+ #include "utils/timestamp.h"
+ 
+ 
+@@ -322,6 +323,9 @@ heap_vacuum_rel(Relation rel, VacuumParams *params,
+ 
+ 	pgstat_progress_start_command(PROGRESS_COMMAND_VACUUM,
+ 								  RelationGetRelid(rel));
++	PGXRAY_REL(rel->rd_locator.relNumber, "vacuum.started",
++			   "rel=%u\tpages=%u", rel->rd_locator.relNumber,
++			   RelationGetNumberOfBlocks(rel));
+ 
+ 	/*
+ 	 * Setup error traceback support for ereport() first.  The idea is to set
+@@ -583,6 +587,9 @@ heap_vacuum_rel(Relation rel, VacuumParams *params,
+ 						 vacrel->recently_dead_tuples +
+ 						 vacrel->missed_dead_tuples);
+ 	pgstat_progress_end_command();
++	PGXRAY_REL(rel->rd_locator.relNumber, "vacuum.done",
++			   "rel=%u\tpages=%u\tlive=%.0f", rel->rd_locator.relNumber,
++			   new_rel_pages, Max(vacrel->new_live_tuples, 0));
+ 
+ 	if (instrument)
+ 	{
+@@ -2233,6 +2240,10 @@ lazy_vacuum_heap_page(LVRelState *vacrel, BlockNumber blkno, Buffer buffer,
+ 	/* Attempt to truncate line pointer array now */
+ 	PageTruncateLinePointerArray(page);
+ 
++	PGXRAY_REL(vacrel->rel->rd_locator.relNumber, "slots.reclaimed",
++			   "rel=%u\tblk=%u\tslots=%d",
++			   vacrel->rel->rd_locator.relNumber, blkno, nunused);
++
+ 	/*
+ 	 * Mark buffer dirty before we write WAL.
+ 	 */
+@@ -2649,6 +2660,11 @@ lazy_truncate_heap(LVRelState *vacrel)
+ 		 */
+ 		RelationTruncate(vacrel->rel, new_rel_pages);
+ 
++		PGXRAY_REL(vacrel->rel->rd_locator.relNumber, "table.truncated",
++				   "rel=%u\tfrom=%u\tto=%u",
++				   vacrel->rel->rd_locator.relNumber, orig_rel_pages,
++				   new_rel_pages);
++
+ 		/*
+ 		 * We can release the exclusive lock as soon as we have truncated.
+ 		 * Other backends can't safely access the relation until they have
+diff --git a/src/backend/access/heap/visibilitymap.c b/src/backend/access/heap/visibilitymap.c
+index af19f0a..1b47f40 100644
+--- a/src/backend/access/heap/visibilitymap.c
++++ b/src/backend/access/heap/visibilitymap.c
+@@ -114,6 +114,7 @@
+ #include "storage/bufmgr.h"
+ #include "storage/smgr.h"
+ #include "utils/inval.h"
++#include "utils/pgxray.h"
+ #include "utils/rel.h"
+ 
+ 
+@@ -328,6 +329,9 @@ visibilitymap_set(Relation rel, BlockNumber heapBlk, Buffer heapBuf,
+ 		START_CRIT_SECTION();
+ 
+ 		map[mapByte] |= (flags << mapOffset);
++		PGXRAY_REL(rel->rd_locator.relNumber, "page.allvisible",
++				   "rel=%u\tblk=%u\tfrozen=%d", rel->rd_locator.relNumber,
++				   heapBlk, (flags & VISIBILITYMAP_ALL_FROZEN) != 0);
+ 		MarkBufferDirty(vmBuf);
+ 
+ 		if (RelationNeedsWAL(rel))
+diff --git a/src/backend/access/nbtree/nbtinsert.c b/src/backend/access/nbtree/nbtinsert.c
+index 7e8902e..93d27f4 100644
+--- a/src/backend/access/nbtree/nbtinsert.c
++++ b/src/backend/access/nbtree/nbtinsert.c
+@@ -25,6 +25,7 @@
+ #include "miscadmin.h"
+ #include "storage/lmgr.h"
+ #include "storage/predicate.h"
++#include "utils/pgxray.h"
+ 
+ /* Minimum tree height for application of fastpath optimization */
+ #define BTREE_FASTPATH_MIN_LEVEL	2
+@@ -1308,6 +1309,11 @@ _bt_insertonpg(Relation rel,
+ 			MarkBufferDirty(cbuf);
+ 		}
+ 
++		PGXRAY_REL(rel->rd_locator.relNumber, "index.inserted",
++				   "rel=%u\tblk=%u\toff=%u\tleaf=%d",
++				   rel->rd_locator.relNumber, BufferGetBlockNumber(buf),
++				   newitemoff, isleaf);
++
+ 		/* XLOG stuff */
+ 		if (RelationNeedsWAL(rel))
+ 		{
+@@ -1963,6 +1969,10 @@ _bt_split(Relation rel, Relation heaprel, BTScanInsert itup_key, Buffer buf,
+ 		MarkBufferDirty(cbuf);
+ 	}
+ 
++	PGXRAY_REL(rel->rd_locator.relNumber, "index.split",
++			   "rel=%u\tblk=%u\tnewblk=%u", rel->rd_locator.relNumber,
++			   origpagenumber, rightpagenumber);
++
+ 	/* XLOG stuff */
+ 	if (RelationNeedsWAL(rel))
+ 	{
+diff --git a/src/backend/access/nbtree/nbtpage.c b/src/backend/access/nbtree/nbtpage.c
+index 1120203..d8958c4 100644
+--- a/src/backend/access/nbtree/nbtpage.c
++++ b/src/backend/access/nbtree/nbtpage.c
+@@ -35,6 +35,7 @@
+ #include "storage/procarray.h"
+ #include "utils/memdebug.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ #include "utils/snapmgr.h"
+ 
+ static BTMetaPageData *_bt_getmeta(Relation rel, Buffer metabuf);
+@@ -1221,6 +1222,10 @@ _bt_delitems_vacuum(Relation rel, Buffer buf,
+ 	 */
+ 	opaque->btpo_flags &= ~BTP_HAS_GARBAGE;
+ 
++	PGXRAY_REL(rel->rd_locator.relNumber, "index.cleaned",
++			   "rel=%u\tblk=%u\tentries=%d", rel->rd_locator.relNumber,
++			   BufferGetBlockNumber(buf), ndeletable);
++
+ 	MarkBufferDirty(buf);
+ 
+ 	/* XLOG stuff */
+diff --git a/src/backend/access/nbtree/nbtree.c b/src/backend/access/nbtree/nbtree.c
+index b6c674f..3431003 100644
+--- a/src/backend/access/nbtree/nbtree.c
++++ b/src/backend/access/nbtree/nbtree.c
+@@ -35,6 +35,7 @@
+ #include "utils/fmgrprotos.h"
+ #include "utils/index_selfuncs.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ 
+ 
+ /*
+@@ -220,7 +221,12 @@ btgettuple(IndexScanDesc scan, ScanDirection dir)
+ 		 * _bt_first() to get the first item in the scan.
+ 		 */
+ 		if (!BTScanPosIsValid(so->currPos))
++		{
+ 			res = _bt_first(scan, dir);
++			PGXRAY_REL(scan->indexRelation->rd_locator.relNumber,
++					   "index.searched", "rel=%u\tfound=%d",
++					   scan->indexRelation->rd_locator.relNumber, res);
++		}
+ 		else
+ 		{
+ 			/*
+diff --git a/src/backend/access/transam/xact.c b/src/backend/access/transam/xact.c
+index ddcf464..01927fa 100644
+--- a/src/backend/access/transam/xact.c
++++ b/src/backend/access/transam/xact.c
+@@ -66,6 +66,7 @@
+ #include "utils/injection_point.h"
+ #include "utils/inval.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ #include "utils/relmapper.h"
+ #include "utils/snapmgr.h"
+ #include "utils/timeout.h"
+@@ -702,6 +703,8 @@ AssignTransactionId(TransactionState s)
+ 	 * the Xid as "running".  See GetNewTransactionId.
+ 	 */
+ 	s->fullTransactionId = GetNewTransactionId(isSubXact);
++	PGXRAY("xid.assigned", "xid=%u\tsub=%d",
++		   XidFromFullTransactionId(s->fullTransactionId), isSubXact);
+ 	if (!isSubXact)
+ 		XactTopFullTransactionId = s->fullTransactionId;
+ 
+@@ -1496,6 +1499,8 @@ RecordTransactionCommit(void)
+ 		 */
+ 		if (markXidCommitted)
+ 			TransactionIdCommitTree(xid, nchildren, children);
++		if (markXidCommitted)
++			PGXRAY("xact.committed", "xid=%u", xid);
+ 	}
+ 	else
+ 	{
+@@ -1519,6 +1524,8 @@ RecordTransactionCommit(void)
+ 		 */
+ 		if (markXidCommitted)
+ 			TransactionIdAsyncCommitTree(xid, nchildren, children, XactLastRecEnd);
++		if (markXidCommitted)
++			PGXRAY("xact.committed", "xid=%u\tasync=1", xid);
+ 	}
+ 
+ 	/*
+@@ -1829,6 +1836,7 @@ RecordTransactionAbort(bool isSubXact)
+ 	 * we'd be assumed to have aborted anyway.
+ 	 */
+ 	TransactionIdAbortTree(xid, nchildren, children);
++	PGXRAY("xact.aborted", "xid=%u", xid);
+ 
+ 	END_CRIT_SECTION();
+ 
+diff --git a/src/backend/access/transam/xlog.c b/src/backend/access/transam/xlog.c
+index d43d8c0..6c7b0a9 100644
+--- a/src/backend/access/transam/xlog.c
++++ b/src/backend/access/transam/xlog.c
+@@ -99,6 +99,7 @@
+ #include "utils/guc_tables.h"
+ #include "utils/injection_point.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ #include "utils/ps_status.h"
+ #include "utils/relmapper.h"
+ #include "utils/snapmgr.h"
+@@ -2457,6 +2458,8 @@ XLogWrite(XLogwrtRqst WriteRqst, TimeLineID tli, bool flexible)
+ 							 errmsg("could not write to log file \"%s\" at offset %u, length %zu: %m",
+ 									xlogfname, startoffset, nleft)));
+ 				}
++				PGXRAY("wal.written", "bytes=%zd\tseg=%llu\toffset=%u",
++					   written, (unsigned long long) openLogSegNo, startoffset);
+ 				nleft -= written;
+ 				from += written;
+ 				startoffset += written;
+@@ -7081,6 +7084,7 @@ CreateCheckPoint(int flags)
+ 	update_checkpoint_display(flags, false, false);
+ 
+ 	TRACE_POSTGRESQL_CHECKPOINT_START(flags);
++	PGXRAY("checkpoint.started", "flags=%d", flags);
+ 
+ 	/*
+ 	 * Get the other info we need for the checkpoint record.
+@@ -7382,6 +7386,7 @@ CreateCheckPoint(int flags)
+ 	/* Reset the process title */
+ 	update_checkpoint_display(flags, false, true);
+ 
++	PGXRAY("checkpoint.done", "buffers=%d", CheckpointStats.ckpt_bufs_written);
+ 	TRACE_POSTGRESQL_CHECKPOINT_DONE(CheckpointStats.ckpt_bufs_written,
+ 									 NBuffers,
+ 									 CheckpointStats.ckpt_segs_added,
+@@ -8833,6 +8838,7 @@ issue_xlog_fsync(int fd, XLogSegNo segno, TimeLineID tli)
+ 		INSTR_TIME_ACCUM_DIFF(PendingWalStats.wal_sync_time, end, start);
+ 	}
+ 
++	PGXRAY("wal.synced", "seg=%llu", (unsigned long long) segno);
+ 	PendingWalStats.wal_sync++;
+ }
+ 
+diff --git a/src/backend/access/transam/xloginsert.c b/src/backend/access/transam/xloginsert.c
+index c069633..a04525c 100644
+--- a/src/backend/access/transam/xloginsert.c
++++ b/src/backend/access/transam/xloginsert.c
+@@ -39,6 +39,7 @@
+ #include "storage/bufmgr.h"
+ #include "storage/proc.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ 
+ /*
+  * Guess the maximum buffer size required to store a compressed version of
+@@ -459,6 +460,38 @@ XLogSetRecordFlags(uint8 flags)
+ 	curinsert_flags |= flags;
+ }
+ 
++/*
++ * PG X-Ray: report a WAL record, if it is a commit/abort or touches a user
++ * relation.  Must run before XLogResetInsertion() forgets the block refs.
++ */
++static void
++xray_wal_inserted(RmgrId rmid, uint8 info, XLogRecPtr endpos, uint32 len,
++				  int num_fpi)
++{
++	RelFileNumber relnumber = InvalidRelFileNumber;
++	const char *name;
++
++	for (int i = 0; i < max_registered_block_id; i++)
++	{
++		if (registered_buffers[i].in_use &&
++			registered_buffers[i].rlocator.relNumber >= FirstNormalObjectId)
++		{
++			relnumber = registered_buffers[i].rlocator.relNumber;
++			break;
++		}
++	}
++
++	if (!RelFileNumberIsValid(relnumber) && rmid != RM_XACT_ID)
++		return;
++
++	name = GetRmgr(rmid).rm_identify(info);
++	/* Not the macro: the signal should name XLogInsert, not this helper. */
++	pgxray_emit("wal.inserted", "XLogInsert", __FILE__, __LINE__,
++				"rmgr=%s\ttype=%s\trel=%u\tlen=%u\tfpi=%d\tlsn=%X/%X",
++				GetRmgr(rmid).rm_name, name ? name : "UNKNOWN", relnumber, len,
++				num_fpi, LSN_FORMAT_ARGS(endpos));
++}
++
+ /*
+  * Insert an XLOG record having the specified RMID and info bytes, with the
+  * body of the record being the data and buffer references registered earlier
+@@ -522,6 +555,10 @@ XLogInsert(RmgrId rmid, uint8 info)
+ 
+ 		EndPos = XLogInsertRecord(rdt, fpw_lsn, curinsert_flags, num_fpi,
+ 								  topxid_included);
++
++		if (unlikely(xray_signals) && EndPos != InvalidXLogRecPtr)
++			xray_wal_inserted(rmid, info, EndPos,
++							  ((XLogRecord *) rdt->data)->xl_tot_len, num_fpi);
+ 	} while (EndPos == InvalidXLogRecPtr);
+ 
+ 	XLogResetInsertion();
+diff --git a/src/backend/storage/buffer/bufmgr.c b/src/backend/storage/buffer/bufmgr.c
+index 327c686..be71113 100644
+--- a/src/backend/storage/buffer/bufmgr.c
++++ b/src/backend/storage/buffer/bufmgr.c
+@@ -61,6 +61,7 @@
+ #include "storage/standby.h"
+ #include "utils/memdebug.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ #include "utils/ps_status.h"
+ #include "utils/rel.h"
+ #include "utils/resowner.h"
+@@ -1159,6 +1160,15 @@ PinBufferForBlock(Relation rel,
+ 							 strategy, foundPtr, io_context);
+ 		if (*foundPtr)
+ 			pgBufferUsage.shared_blks_hit++;
++
++		if (*foundPtr)
++			PGXRAY_REL(smgr->smgr_rlocator.locator.relNumber,
++					   "buffer.hit", "rel=%u\tfork=%d\tblk=%u",
++					   smgr->smgr_rlocator.locator.relNumber, forkNum, blockNum);
++		else
++			PGXRAY_REL(smgr->smgr_rlocator.locator.relNumber,
++					   "buffer.miss", "rel=%u\tfork=%d\tblk=%u",
++					   smgr->smgr_rlocator.locator.relNumber, forkNum, blockNum);
+ 	}
+ 	if (rel)
+ 	{
+@@ -1519,6 +1529,10 @@ WaitReadBuffers(ReadBuffersOperation *operation)
+ 
+ 		io_start = pgstat_prepare_io_time(track_io_timing);
+ 		smgrreadv(operation->smgr, forknum, io_first_block, io_pages, io_buffers_len);
++		PGXRAY_REL(operation->smgr->smgr_rlocator.locator.relNumber,
++				   "disk.read", "rel=%u\tfork=%d\tblk=%u\tpages=%d",
++				   operation->smgr->smgr_rlocator.locator.relNumber,
++				   forknum, io_first_block, io_buffers_len);
+ 		pgstat_count_io_op_time(io_object, io_context, IOOP_READ, io_start,
+ 								io_buffers_len);
+ 
+@@ -2191,6 +2205,10 @@ ExtendBufferedRelCommon(BufferManagerRelation bmr,
+ 											  extend_by, extend_upto,
+ 											  buffers, &extend_by);
+ 	*extended_by = extend_by;
++	PGXRAY_REL(bmr.smgr->smgr_rlocator.locator.relNumber, "file.extended",
++			   "rel=%u\tfork=%d\tblk=%u\tpages=%u",
++			   bmr.smgr->smgr_rlocator.locator.relNumber, fork, first_block,
++			   extend_by);
+ 
+ 	TRACE_POSTGRESQL_BUFFER_EXTEND_DONE(fork,
+ 										bmr.smgr->smgr_rlocator.locator.spcOid,
+@@ -2595,6 +2613,11 @@ MarkBufferDirty(Buffer buffer)
+ 		pgBufferUsage.shared_blks_dirtied++;
+ 		if (VacuumCostActive)
+ 			VacuumCostBalance += VacuumCostPageDirty;
++
++		PGXRAY_REL(BufTagGetRelNumber(&bufHdr->tag), "buffer.dirtied",
++				   "rel=%u\tfork=%d\tblk=%u",
++				   BufTagGetRelNumber(&bufHdr->tag),
++				   BufTagGetForkNum(&bufHdr->tag), bufHdr->tag.blockNum);
+ 	}
+ }
+ 
+@@ -3952,6 +3975,10 @@ FlushBuffer(BufferDesc *buf, SMgrRelation reln, IOObject io_object,
+ 			  buf->tag.blockNum,
+ 			  bufToWrite,
+ 			  false);
++	PGXRAY_REL(BufTagGetRelNumber(&buf->tag), "page.written",
++			   "rel=%u\tfork=%d\tblk=%u",
++			   BufTagGetRelNumber(&buf->tag), BufTagGetForkNum(&buf->tag),
++			   buf->tag.blockNum);
+ 
+ 	/*
+ 	 * When a strategy is in use, only flushes of dirty buffers already in the
+diff --git a/src/backend/storage/sync/sync.c b/src/backend/storage/sync/sync.c
+index ab7137d..04e275c 100644
+--- a/src/backend/storage/sync/sync.c
++++ b/src/backend/storage/sync/sync.c
+@@ -31,6 +31,7 @@
+ #include "storage/md.h"
+ #include "utils/hsearch.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ 
+ /*
+  * In some contexts (currently, standalone backends and the checkpointer)
+@@ -424,6 +425,11 @@ ProcessSyncRequests(void)
+ 						longest = elapsed;
+ 					total_elapsed += elapsed;
+ 					processed++;
++					if (entry->tag.handler == SYNC_HANDLER_MD)
++						PGXRAY_REL(entry->tag.rlocator.relNumber, "file.synced",
++								   "rel=%u\tfork=%d",
++								   entry->tag.rlocator.relNumber,
++								   entry->tag.forknum);
+ 
+ 					if (log_checkpoints)
+ 						elog(DEBUG1, "checkpoint sync: number=%d file=%s time=%.3f ms",
+diff --git a/src/backend/tcop/postgres.c b/src/backend/tcop/postgres.c
+index 762a14b..66f99ff 100644
+--- a/src/backend/tcop/postgres.c
++++ b/src/backend/tcop/postgres.c
+@@ -76,6 +76,7 @@
+ #include "utils/injection_point.h"
+ #include "utils/lsyscache.h"
+ #include "utils/memutils.h"
++#include "utils/pgxray.h"
+ #include "utils/ps_status.h"
+ #include "utils/snapmgr.h"
+ #include "utils/timeout.h"
+@@ -659,6 +660,7 @@ pg_parse_query(const char *query_string)
+ #endif
+ 
+ 	TRACE_POSTGRESQL_QUERY_PARSE_DONE(query_string);
++	PGXRAY("query.parsed", "statements=%d", list_length(raw_parsetree_list));
+ 
+ 	return raw_parsetree_list;
+ }
+@@ -699,6 +701,8 @@ pg_analyze_and_rewrite_fixedparams(RawStmt *parsetree,
+ 	/*
+ 	 * (2) Rewrite the queries, as necessary
+ 	 */
++	PGXRAY("query.analyzed", "tables=%d", list_length(query->rtable));
++
+ 	querytree_list = pg_rewrite_query(query);
+ 
+ 	TRACE_POSTGRESQL_QUERY_REWRITE_DONE(query_string);
+@@ -961,6 +965,9 @@ pg_plan_query(Query *querytree, const char *query_string, int cursorOptions,
+ 		elog_node_display(LOG, "plan", plan, Debug_pretty_print);
+ 
+ 	TRACE_POSTGRESQL_QUERY_PLAN_DONE();
++	PGXRAY("query.planned", "node=%s\tcost=%.2f\trows=%.0f",
++		   pgxray_plan_name(plan), plan->planTree->total_cost,
++		   plan->planTree->plan_rows);
+ 
+ 	return plan;
+ }
+@@ -1034,6 +1041,7 @@ exec_simple_query(const char *query_string)
+ 	pgstat_report_activity(STATE_RUNNING, query_string);
+ 
+ 	TRACE_POSTGRESQL_QUERY_START(query_string);
++	PGXRAY("query.received", "bytes=%zu", strlen(query_string));
+ 
+ 	/*
+ 	 * We use save_log_statement_stats so ShowUsage doesn't report incorrect
+@@ -1340,6 +1348,8 @@ exec_simple_query(const char *query_string)
+ 		 * command the client sent, regardless of rewriting. (But a command
+ 		 * aborted by error will not send an EndCommand report at all.)
+ 		 */
++		PGXRAY("query.done", "tag=%s\trows=" UINT64_FORMAT,
++			   GetCommandTagName(qc.commandTag), qc.nprocessed);
+ 		EndCommand(&qc, dest, false);
+ 
+ 		/* Now we may drop the per-parsetree context, if one was created. */
+diff --git a/src/backend/utils/misc/Makefile b/src/backend/utils/misc/Makefile
+index d9f5978..6f0b0a0 100644
+--- a/src/backend/utils/misc/Makefile
++++ b/src/backend/utils/misc/Makefile
+@@ -25,6 +25,7 @@ OBJS = \
+ 	pg_config.o \
+ 	pg_controldata.o \
+ 	pg_rusage.o \
++	pgxray.o \
+ 	ps_status.o \
+ 	queryenvironment.o \
+ 	rls.o \
+diff --git a/src/backend/utils/misc/guc_tables.c b/src/backend/utils/misc/guc_tables.c
+index 3fba428..d12046e 100644
+--- a/src/backend/utils/misc/guc_tables.c
++++ b/src/backend/utils/misc/guc_tables.c
+@@ -88,6 +88,7 @@
+ #include "utils/inval.h"
+ #include "utils/memutils.h"
+ #include "utils/pg_locale.h"
++#include "utils/pgxray.h"
+ #include "utils/plancache.h"
+ #include "utils/ps_status.h"
+ #include "utils/xml.h"
+@@ -1128,6 +1129,16 @@ struct config_bool ConfigureNamesBool[] =
+ 		false,
+ 		NULL, NULL, NULL
+ 	},
++	{
++		{"xray_signals", PGC_SUSET, DEVELOPER_OPTIONS,
++			gettext_noop("Writes a signal to pgxray.signals at each step a statement takes."),
++			gettext_noop("For learning only; every buffer access and WAL record becomes a file write."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&xray_signals,
++		false,
++		NULL, NULL, NULL
++	},
+ 	{
+ 		{"zero_damaged_pages", PGC_SUSET, DEVELOPER_OPTIONS,
+ 			gettext_noop("Continues processing past damaged page headers."),
+diff --git a/src/backend/utils/misc/meson.build b/src/backend/utils/misc/meson.build
+index 6669502..afd1065 100644
+--- a/src/backend/utils/misc/meson.build
++++ b/src/backend/utils/misc/meson.build
+@@ -10,6 +10,7 @@ backend_sources += files(
+   'pg_config.c',
+   'pg_controldata.c',
+   'pg_rusage.c',
++  'pgxray.c',
+   'ps_status.c',
+   'queryenvironment.c',
+   'rls.c',
+diff --git a/src/backend/utils/misc/pgxray.c b/src/backend/utils/misc/pgxray.c
+new file mode 100644
+index 0000000..6c96e74
+--- /dev/null
++++ b/src/backend/utils/misc/pgxray.c
+@@ -0,0 +1,157 @@
++/*-------------------------------------------------------------------------
++ *
++ * pgxray.c
++ *	  PG X-Ray: a signal at every step a statement takes through the engine.
++ *
++ * One signal is one line, tab separated, appended to $PGDATA/pgxray.signals:
++ *
++ *		microseconds  pid  process  signal  function  file:line  key=value ...
++ *
++ * Values are only ever numbers or fixed identifiers (relations are reported by
++ * relfilenode), so nothing needs escaping and no row contents are written.
++ *
++ * Every process appends to the same file.  A line is a single write(2) to an
++ * O_APPEND descriptor, so lines from different backends and the checkpointer
++ * land whole, in the order they happened.
++ *
++ * This is a teaching tool, not a production tracing facility.
++ *
++ * IDENTIFICATION
++ *	  src/backend/utils/misc/pgxray.c
++ *
++ *-------------------------------------------------------------------------
++ */
++#include "postgres.h"
++
++#include <fcntl.h>
++#include <sys/time.h>
++#include <unistd.h>
++
++#include "miscadmin.h"
++#include "nodes/plannodes.h"
++#include "utils/pgxray.h"
++
++#define PGXRAY_FILE		"pgxray.signals"
++#define PGXRAY_LINE_MAX 512
++
++bool		xray_signals = false;
++
++static int	xray_fd = -1;
++
++static const char *
++process_name(void)
++{
++	switch (MyBackendType)
++	{
++		case B_BACKEND:
++			return "backend";
++		case B_CHECKPOINTER:
++			return "checkpointer";
++		case B_BG_WRITER:
++			return "bgwriter";
++		case B_WAL_WRITER:
++			return "walwriter";
++		case B_AUTOVAC_WORKER:
++			return "autovacuum";
++		default:
++			return "other";
++	}
++}
++
++void
++pgxray_emit(const char *signal, const char *func, const char *file, int line,
++			const char *fmt,...)
++{
++	int			save_errno = errno;
++	char		buf[PGXRAY_LINE_MAX];
++	const char *base;
++	struct timeval tv;
++	va_list		ap;
++	int			len;
++	int			n;
++
++	/* The postmaster and standalone bootstrap have no story to tell. */
++	if (!IsUnderPostmaster)
++		return;
++
++	/*
++	 * Plain open(2) rather than fd.c, which may allocate or raise an error.
++	 * Backends run with the data directory as their working directory.
++	 */
++	if (xray_fd < 0)
++	{
++		xray_fd = open(PGXRAY_FILE, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC,
++					   S_IRUSR | S_IWUSR);
++		if (xray_fd < 0)
++		{
++			errno = save_errno;
++			return;
++		}
++	}
++
++	base = strrchr(file, '/');
++	base = base ? base + 1 : file;
++	gettimeofday(&tv, NULL);
++
++	len = snprintf(buf, sizeof(buf), "%lld\t%d\t%s\t%s\t%s\t%s:%d\t",
++				   (long long) tv.tv_sec * 1000000 + tv.tv_usec,
++				   MyProcPid, process_name(), signal, func, base, line);
++
++	if (len > 0 && len < (int) sizeof(buf) - 1)
++	{
++		va_start(ap, fmt);
++		n = vsnprintf(buf + len, sizeof(buf) - len, fmt, ap);
++		va_end(ap);
++
++		if (n > 0)
++			len = Min(len + n, (int) sizeof(buf) - 2);
++		buf[len++] = '\n';
++
++		/* Losing a signal must never disturb the statement being traced. */
++		(void) !write(xray_fd, buf, len);
++	}
++
++	errno = save_errno;
++}
++
++/* A short name for the part of the plan a beginner cares about. */
++const char *
++pgxray_plan_name(struct PlannedStmt *stmt)
++{
++	Plan	   *plan = stmt->planTree;
++
++	/* Look through ModifyTable at how the target rows are found. */
++	if (IsA(plan, ModifyTable) && outerPlan(plan))
++		plan = outerPlan(plan);
++
++	switch (nodeTag(plan))
++	{
++		case T_Result:
++			return "Result";
++		case T_ValuesScan:
++			return "ValuesScan";
++		case T_FunctionScan:
++		case T_ProjectSet:
++			return "FunctionScan";
++		case T_SeqScan:
++			return "SeqScan";
++		case T_IndexScan:
++			return "IndexScan";
++		case T_IndexOnlyScan:
++			return "IndexOnlyScan";
++		case T_BitmapHeapScan:
++			return "BitmapHeapScan";
++		case T_Agg:
++			return "Aggregate";
++		case T_Sort:
++			return "Sort";
++		case T_Limit:
++			return "Limit";
++		case T_NestLoop:
++		case T_MergeJoin:
++		case T_HashJoin:
++			return "Join";
++		default:
++			return "Other";
++	}
++}
+diff --git a/src/include/utils/pgxray.h b/src/include/utils/pgxray.h
+new file mode 100644
+index 0000000..ebf3ed9
+--- /dev/null
++++ b/src/include/utils/pgxray.h
+@@ -0,0 +1,52 @@
++/*-------------------------------------------------------------------------
++ *
++ * pgxray.h
++ *	  PG X-Ray: a signal at every step a statement takes through the engine.
++ *
++ * Each PGXRAY() call site writes one line to $PGDATA/pgxray.signals when
++ * xray_signals is on, and costs a single predictable branch when it is off.
++ * See src/backend/utils/misc/pgxray.c for the line format.
++ *
++ * src/include/utils/pgxray.h
++ *
++ *-------------------------------------------------------------------------
++ */
++#ifndef PGXRAY_H
++#define PGXRAY_H
++
++#include "access/transam.h"
++
++/* GUC */
++extern PGDLLIMPORT bool xray_signals;
++
++struct PlannedStmt;
++
++extern void pgxray_emit(const char *signal, const char *func,
++						const char *file, int line,
++						const char *fmt,...) pg_attribute_printf(5, 6);
++extern const char *pgxray_plan_name(struct PlannedStmt *stmt);
++
++/*
++ * PGXRAY("signal.name", "key=%u\tkey=%u", ...)
++ *
++ * Safe inside critical sections and while holding LWLocks: it never
++ * allocates, never raises an error and preserves errno.  Do not call it while
++ * holding a spinlock, since it does a write(2).
++ */
++#define PGXRAY(signal, ...) \
++	do { \
++		if (unlikely(xray_signals)) \
++			pgxray_emit(signal, __func__, __FILE__, __LINE__, __VA_ARGS__); \
++	} while (0)
++
++/*
++ * Same, for storage-level signals.  System catalogs are read and written all
++ * the time; skipping them leaves only the user's own tables and indexes.
++ */
++#define PGXRAY_REL(relnumber, signal, ...) \
++	do { \
++		if (unlikely(xray_signals) && (relnumber) >= FirstNormalObjectId) \
++			pgxray_emit(signal, __func__, __FILE__, __LINE__, __VA_ARGS__); \
++	} while (0)
++
++#endif							/* PGXRAY_H */

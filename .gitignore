@@ -4,3 +4,8 @@ dist
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# built by postgres/lab.sh
+postgres/src/
+postgres/install/
+postgres/data/

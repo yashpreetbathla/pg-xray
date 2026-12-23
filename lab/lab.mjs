@@ -1,13 +1,14 @@
-// Talks to the signal-emitting Postgres (the pg-xray-postgres repo): runs a statement
+// Talks to the signal-emitting Postgres (see postgres/): runs a statement
 // and returns the signals it produced as a Trace (see src/journey/types.ts).
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, openSync, readFileSync, readSync, closeSync, fstatSync, truncateSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const ROOT = process.env.PGXRAY_POSTGRES ?? fileURLToPath(new URL("../../pg-xray-postgres", import.meta.url));
-const DATA = join(ROOT, "xray-data");
-const PSQL = join(ROOT, "xray-install/bin/psql");
+const ROOT = fileURLToPath(new URL("../postgres", import.meta.url));
+const SCRIPT = join(ROOT, "lab.sh");
+const DATA = join(ROOT, "data");
+const PSQL = join(ROOT, "install/bin/psql");
 const SIGNALS = join(DATA, "pgxray.signals");
 const HEAD_BYTES = 1_000_000;
 const TAIL_BYTES = 50_000;
@@ -41,14 +42,13 @@ async function admin(sql) {
 }
 
 export function start() {
-  const script = join(ROOT, "xray/lab.sh");
-  if (!existsSync(script)) throw new Error(`No signal-emitting Postgres at ${ROOT}. Set PGXRAY_POSTGRES to its path.`);
-  execFileSync(script, ["start"], { stdio: ["ignore", "ignore", "inherit"] });
+  if (!existsSync(PSQL)) throw new Error("The signal-emitting Postgres isn't built yet. Run: postgres/lab.sh build");
+  execFileSync(SCRIPT, ["start"], { stdio: ["ignore", "ignore", "inherit"] });
 }
-const restart = () => execFileSync(join(ROOT, "xray/lab.sh"), ["restart"], { stdio: ["ignore", "ignore", "inherit"] });
+const restart = () => execFileSync(SCRIPT, ["restart"], { stdio: ["ignore", "ignore", "inherit"] });
 /** Kills every server process at once, with no chance to save anything, then starts it again. */
 function crash() {
-  execFileSync(join(ROOT, "xray-install/bin/pg_ctl"), ["-D", DATA, "-m", "immediate", "-w", "stop"], { stdio: "ignore" });
+  execFileSync(join(ROOT, "install/bin/pg_ctl"), ["-D", DATA, "-m", "immediate", "-w", "stop"], { stdio: "ignore" });
   start();
 }
 

@@ -15,7 +15,8 @@ export default defineConfig({
     },
   },
   // PGlite ships its own .wasm/.data assets; pre-bundling breaks their URLs.
-  optimizeDeps: { exclude: ["@electric-sql/pglite"] },
+  // Only index.html: postgres/src holds a whole source tree once built.
+  optimizeDeps: { entries: ["index.html"], exclude: ["@electric-sql/pglite"] },
   worker: { format: "es" },
-  server: { port: 5173 },
+  server: { port: 5173, watch: { ignored: ["**/postgres/**"] } },
 });
