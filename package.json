@@ -7,6 +7,8 @@
   "scripts": {
     "start": "vite --open",
     "dev": "vite",
+    "live": "PGXRAY_LIVE=1 vite --open",
+    "record": "node lab/record.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --open",
     "typecheck": "tsc -b --noEmit",

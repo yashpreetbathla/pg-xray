@@ -1,12 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { liveLab } from "./lab/vite-plugin.mjs";
 
 // PG X-Ray runs Postgres in the browser (PGlite / WebAssembly), so this is a plain
 // static site: `npm run build` → dist/ can be hosted anywhere (e.g. GitHub Pages).
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [react(), liveLab()],
   resolve: {
     alias: {
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),

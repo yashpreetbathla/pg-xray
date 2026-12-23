@@ -52,7 +52,7 @@ export const LESSONS: Lesson[] = [
     beats: [
       { region: "tuple:new", caption: "Your new row: one tuple, written into the 8 KB page." },
       { region: "pagemap:free", caption: "Free space shrank: the tuple went in at the end, its pointer at the start." },
-      { region: "wal", caption: "Before touching the page, Postgres wrote it all to the WAL." },
+      { region: "wal", caption: "Postgres logged it all in the WAL, which reaches disk before the page does." },
     ],
     aboutIndexes: false,
   },

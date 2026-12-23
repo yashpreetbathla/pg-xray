@@ -78,6 +78,9 @@ export function TopBar({ online, resetting, onReset, table = "users", version }:
           X
         </span>
         <span className="truncate text-[16px] tracking-head text-bone">pg x-ray</span>
+        <a href="#insert" className="ml-2 shrink-0 text-[13px] text-dim underline decoration-rule-strong underline-offset-4 transition-colors hover:text-bone">
+          Journeys
+        </a>
       </div>
 
       <div className={`hidden font-mono text-[11px] text-faint ${simple ? "" : "md:block"}`}>
