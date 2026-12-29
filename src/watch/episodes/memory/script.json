@@ -1,0 +1,253 @@
+{
+ "nav": [
+  "DESK",
+  "FULL",
+  "CHANGED",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "The second time",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You run a query. It takes two seconds."
+    ],
+    [
+     "o2",
+     "You run it again. The same query. And now, the answer is there at once."
+    ],
+    [
+     "o3",
+     "Nothing changed. So why?",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "Because the second time, everything was already on the desk."
+    ],
+    [
+     "i2",
+     "The desk is called shared buffers. It's the memory, that all connections share."
+    ],
+    [
+     "i3",
+     "You'll see what's on it, who has to leave, and what happens to a page that you changed."
+    ]
+   ]
+  },
+  {
+   "id": "desk",
+   "title": "The desk and the shelf",
+   "nav": "DESK",
+   "lines": [
+    [
+     "d1",
+     "Picture a desk, and a huge shelf."
+    ],
+    [
+     "d2",
+     "The shelf is the disk. Everything is there. But you have to get up, and walk."
+    ],
+    [
+     "d3",
+     "The desk is memory. It's small. But whatever lies on it, you can read at once."
+    ],
+    [
+     "d4",
+     "And there's one rule. Before Postgres can read a page of your table, the page has to be on the desk."
+    ],
+    [
+     "d5",
+     "So let's clear the desk. And then, run the same query twice."
+    ]
+   ]
+  },
+  {
+   "id": "full",
+   "title": "Who has to leave?",
+   "nav": "FULL",
+   "lines": [
+    [
+     "f1",
+     "But the desk is small. Sooner or later, it's full."
+    ],
+    [
+     "f2",
+     "Then, one page has to go. But which one?"
+    ],
+    [
+     "f3",
+     "Postgres keeps a small counter on every page. When somebody uses the page, the counter goes up. But never higher than five."
+    ],
+    [
+     "f4",
+     "And when it needs space, a hand goes around, like on a clock. At every page, it takes one away."
+    ],
+    [
+     "f5",
+     "The first page that is already at zero, has to go."
+    ],
+    [
+     "f6",
+     "So a page that everybody needs, survives many rounds. And a page that was used once, is gone soon."
+    ],
+    [
+     "f7",
+     "Look at the real counters."
+    ]
+   ]
+  },
+  {
+   "id": "changed",
+   "title": "A dirty page",
+   "nav": "CHANGED",
+   "lines": [
+    [
+     "c1",
+     "And what if you change a page?"
+    ],
+    [
+     "c2",
+     "It changes on the desk. The shelf still has the old one. Such a page is called dirty."
+    ],
+    [
+     "c3",
+     "It sounds bad, but it isn't dangerous. The note in the WAL is already safe.",
+     {
+      "say": "It sounds bad, but it isn't dangerous. The note in the wall is already safe."
+     }
+    ],
+    [
+     "c4",
+     "Later, somebody carries the page to the shelf. A checkpoint does it. Or the background writer."
+    ],
+    [
+     "c5",
+     "And if nobody did it in time, your own query has to do it. And that makes it slower."
+    ],
+    [
+     "c6",
+     "Change some rows, and count the dirty pages."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 All the memory",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Three questions. Should you give all the memory of the server to shared buffers?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "No. A quarter of it, is the usual start."
+    ],
+    [
+     "r2",
+     "The operating system keeps pages in memory, too. And every query needs some, to sort and to join."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 The word read",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "The plan of a query says, read. Does it mean, that the disk was used?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "Not always. It means, that the page was not on Postgres's desk.",
+     {
+      "say": "Not always. It means, that the page was not on the desk of Postgres."
+     }
+    ],
+    [
+     "s2",
+     "The operating system may still have it in memory. Then it's fast, too."
+    ]
+   ]
+  },
+  {
+   "id": "q3",
+   "title": "Q3 One huge table",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q3",
+     "You read one huge table, from start to end. Does it push everything else off the desk?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "k1",
+     "No. For a big table, Postgres uses only a small corner of the desk. Again, and again."
+    ],
+    [
+     "k2",
+     "So the pages that everybody needs, can stay."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. Every page has to be on the desk first."
+    ],
+    [
+     "m2",
+     "Two. Popular pages stay. The others have to leave."
+    ],
+    [
+     "m3",
+     "Three. A changed page is dirty, until somebody writes it to the disk."
+    ],
+    [
+     "m4",
+     "Four. So the first run reads. The second run finds it on the desk.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "So far, you were alone with your data. In the next one, somebody else comes in.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

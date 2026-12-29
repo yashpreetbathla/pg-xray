@@ -1,0 +1,90 @@
+{
+  "nav": ["WHY", "NOTE", "CRASH", "CHECKPOINT", "COST", "PRACTISE"],
+  "scenes": [
+    { "id": "open", "title": "Somebody pulls the plug", "nav": null, "lines": [
+      ["o1", "You add a row. Postgres says, saved."],
+      ["o2", "One second later, somebody pulls the plug."],
+      ["o3", "And the table file on the disk? Your row was never written there."],
+      ["o4", "But when the power comes back, your row is there.", { "pause": 0.5 }],
+      ["o5", "How?", { "pause": 0.8 }]
+    ] },
+    { "id": "title", "title": "Introduction", "nav": null, "lines": [
+      ["i1", "The answer is a small note, that is written before anything else."],
+      ["i2", "It's the reason that you can trust Postgres with your data."],
+      ["i3", "You'll read the real notes yourself. And you'll find out what they cost."]
+    ] },
+    { "id": "why", "title": "Memory forgets", "nav": "WHY", "lines": [
+      ["w1", "Postgres changes your row in memory. Because memory is fast."],
+      ["w2", "For a while, the file on the disk is still old."],
+      ["w3", "That's fine. Until the power goes out. Because memory forgets everything."],
+      ["w4", "So why not write the page to the disk, every time?"],
+      ["w5", "Because pages are big. And they are all over the disk."],
+      ["w6", "One tiny change, means eight kilobytes. Here. And there. And there. That's slow."]
+    ] },
+    { "id": "picture", "title": "The shopkeeper's notebook", "nav": "WHY", "lines": [
+      ["b1", "Here's a picture to hold on to. A shopkeeper, with two books."],
+      ["b2", "The big ledger is neat, and complete. But it's slow to update."],
+      ["b3", "So next to the till, there's a small notebook. Every sale is one quick line."],
+      ["b4", "In the evening, the ledger catches up."],
+      ["b5", "And if something goes wrong before the evening? Everything is in the notebook."]
+    ] },
+    { "id": "note", "title": "The note comes first", "nav": "NOTE", "lines": [
+      ["n1", "Postgres has that notebook. It's called the write-ahead log. Or, WAL.", { "say": "Postgres has that notebook. It's called the write ahead log. Or, wall." }],
+      ["n2", "You add a row. First, the page changes, in memory."],
+      ["n3", "At the same time, a note is written. On page zero, in slot six, put linus.", { "say": "At the same time, a note is written. On page zero, in slot six, put Linus." }],
+      ["n4", "Then you commit. And now, the notes go to the disk."],
+      ["n5", "Only then, Postgres says, saved."],
+      ["n6", "And the page? It can go to the disk later. Nobody has to wait for it."],
+      ["n7", "One row, one note? Not quite. Add a row, and read the real notes."]
+    ] },
+    { "id": "crash", "title": "Pull the plug", "nav": "CRASH", "lines": [
+      ["c1", "Now, pull the plug."],
+      ["c2", "Memory is gone. The table file is old. But the notes are on the disk."],
+      ["c3", "Postgres starts again. It opens the notebook. And it repeats every note, one by one."],
+      ["c4", "Put linus, on page zero, in slot six.", { "say": "Put Linus, on page zero, in slot six." }],
+      ["c5", "And linus is back.", { "say": "And Linus is back." }],
+      ["c6", "But what if the plug is pulled a moment earlier? Before Postgres said, saved?"]
+    ] },
+    { "id": "promise", "title": "The promise", "nav": "CRASH", "lines": [
+      ["e1", "Sometimes, that surprises people. The row is lost?"],
+      ["e2", "But look at the promise. Postgres never said, saved."],
+      ["e3", "Saved means one thing. The note is on the disk."]
+    ] },
+    { "id": "checkpoint", "title": "The checkpoint", "nav": "CHECKPOINT", "lines": [
+      ["k1", "But the notebook can't grow forever. And repeating a whole year of notes would take ages."],
+      ["k2", "So every few minutes, Postgres does what the shopkeeper does in the evening."],
+      ["k3", "It writes all the changed pages to the disk. This is called a checkpoint."],
+      ["k4", "After a crash, Postgres starts to read from here. The older notes are not needed for that any more."]
+    ] },
+    { "id": "cost", "title": "The torn page", "nav": "COST", "lines": [
+      ["t1", "There's one more danger. And this one is sneaky."],
+      ["t2", "A page has eight kilobytes. But many disks write only four at a time."],
+      ["t3", "If the power goes out in the middle, half of the page is new. And half is old. It's a torn page."],
+      ["t4", "A small note can't repair that."],
+      ["t5", "So after every checkpoint, the first change to a page is special. Postgres puts a copy of the whole page into the notebook."],
+      ["t6", "So the same small update can be cheap, or very expensive. Try it. Update, checkpoint, and update again."]
+    ] },
+    { "id": "q1", "title": "Q1 Don't wait for the disk", "nav": "PRACTISE", "lines": [
+      ["q1", "Two questions. There's a setting that says, don't wait for the disk when I commit. What can go wrong?", { "think": 5 }],
+      ["r1", "After a crash, the last few commits can be missing. Even though Postgres said, saved."],
+      ["r2", "But the table is not broken. The notes that survived are still in order."],
+      ["r3", "For a counter of page views, that's fine. For money, it's not."]
+    ] },
+    { "id": "q2", "title": "Q2 Too much WAL", "nav": "PRACTISE", "lines": [
+      ["q2", "Your server writes much more WAL than you expected. What do you check first?", { "say": "Your server writes much more wall than you expected. What do you check first?", "think": 5 }],
+      ["s1", "How often it makes a checkpoint."],
+      ["s2", "After every checkpoint, each page is copied once more."],
+      ["s3", "So, fewer checkpoints, means fewer copies. But a longer restart after a crash."]
+    ] },
+    { "id": "remember", "title": "Five things to remember", "nav": "PRACTISE", "lines": [
+      ["m0", "Let's finish, with five things to remember."],
+      ["m1", "One. The note comes first. The page comes later."],
+      ["m2", "Two. Saved means, the note is on the disk."],
+      ["m3", "Three. After a crash, Postgres repeats the notes."],
+      ["m4", "Four. At a checkpoint, the pages catch up."],
+      ["m5", "Five. The first change after that, copies the whole page.", { "pause": 0.8 }],
+      ["m6", "And here's a thought to take with you. Send these notes to a second server, and it becomes a copy of the first."],
+      ["m7", "That's how replication works. But that's another story.", { "pause": 1.2 }]
+    ] }
+  ]
+}

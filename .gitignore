@@ -9,3 +9,5 @@ dist
 postgres/src/
 postgres/install/
 postgres/data/
+studio/.cache/
+studio/out/

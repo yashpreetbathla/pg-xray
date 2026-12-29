@@ -1,0 +1,303 @@
+{
+ "nav": [
+  "ASK",
+  "INSIDE",
+  "PAGE",
+  "ADDRESS",
+  "FIND",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Tomorrow, it's still there",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You save a contact on your phone. You switch the phone off."
+    ],
+    [
+     "o2",
+     "And tomorrow, it's still there."
+    ],
+    [
+     "o3",
+     "Somewhere, a program wrote it down. And it promised, not to lose it.",
+     {
+      "pause": 0.7
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "A program like that is called a database. This one is Postgres.",
+     {
+      "say": "A program like that is called a database. This one, is Postgres."
+     }
+    ],
+    [
+     "i2",
+     "Most people only talk to it. You are going to look inside."
+    ],
+    [
+     "i3",
+     "You don't need to know anything yet. We start from zero."
+    ]
+   ]
+  },
+  {
+   "id": "ask",
+   "title": "Ask a question",
+   "nav": "ASK",
+   "lines": [
+    [
+     "a1",
+     "You talk to Postgres in short sentences. The language is called SQL.",
+     {
+      "say": "You talk to Postgres in short sentences. The language is called S Q L."
+     }
+    ],
+    [
+     "a2",
+     "This one says: give me everything, from users.",
+     {
+      "say": "This one says, give me everything, from users."
+     }
+    ],
+    [
+     "a3",
+     "And Postgres answers with a table. Every line is a row. Every row is one person."
+    ],
+    [
+     "a4",
+     "Now you. This is a real Postgres, and it's running inside this page. Ask it something."
+    ]
+   ]
+  },
+  {
+   "id": "inside",
+   "title": "There is no table",
+   "nav": "INSIDE",
+   "lines": [
+    [
+     "n1",
+     "Here's a secret. The table is only what Postgres shows you."
+    ],
+    [
+     "n2",
+     "On the disk, there is just a file. A long line of bytes."
+    ],
+    [
+     "n3",
+     "And Postgres cuts that file into pieces. Every piece has the same size. Eight kilobytes."
+    ],
+    [
+     "n4",
+     "A piece is called a page."
+    ],
+    [
+     "n5",
+     "Why pages? Think of eggs. You need one egg. But the shop only sells the box.",
+     {
+      "pause": 0.5
+     }
+    ],
+    [
+     "n6",
+     "Postgres works the same way. You ask for one row. It fetches the whole page."
+    ]
+   ]
+  },
+  {
+   "id": "page",
+   "title": "Inside a page",
+   "nav": "PAGE",
+   "lines": [
+    [
+     "p1",
+     "Let's open one."
+    ],
+    [
+     "p2",
+     "The rows are packed in from the bottom. Ada came first, so that row is at the very end. The next one goes on top.",
+     {
+      "say": "The rows are packed in, from the bottom. Ada came first, so that row is at the very end. The next one goes on top."
+     }
+    ],
+    [
+     "p3",
+     "And at the top of the page, there's a short list of slots."
+    ],
+    [
+     "p4",
+     "Slot one points to ada. Slot five points to ken.",
+     {
+      "say": "Slot one, points to Ada. Slot five, points to Ken."
+     }
+    ],
+    [
+     "p5",
+     "The slots grow down. The rows grow up. When they meet, the page is full."
+    ],
+    [
+     "p6",
+     "Now it's your turn. You will add a new user. Where will the row go?"
+    ]
+   ]
+  },
+  {
+   "id": "address",
+   "title": "Every row has an address",
+   "nav": "ADDRESS",
+   "lines": [
+    [
+     "d1",
+     "Did you notice? The page, and the slot. Together, they are an address."
+    ],
+    [
+     "d2",
+     "Page zero, slot five. That's where ken lives.",
+     {
+      "say": "Page zero, slot five. That's where Ken lives."
+     }
+    ],
+    [
+     "d3",
+     "Postgres keeps this address in a hidden column. It's called ctid.",
+     {
+      "say": "Postgres keeps this address in a hidden column. It's called, C T I D."
+     }
+    ],
+    [
+     "d4",
+     "Hidden, but not secret. If you ask for it by name, you get it. Try it."
+    ]
+   ]
+  },
+  {
+   "id": "find",
+   "title": "Finding one row",
+   "nav": "FIND",
+   "lines": [
+    [
+     "f1",
+     "So, how do you find ken, if you only know the email?",
+     {
+      "say": "So, how do you find Ken, if you only know the email?"
+     }
+    ],
+    [
+     "f2",
+     "With five rows, you just read them all."
+    ],
+    [
+     "f3",
+     "But with five million rows, you would read the whole file. For one person."
+    ],
+    [
+     "f4",
+     "So you build an index. Like the one at the back of a book."
+    ],
+    [
+     "f5",
+     "It's sorted. So you can jump to K. There's ken. And next to it, the address.",
+     {
+      "say": "It's sorted. So you can jump, to K. There's Ken. And next to it, the address."
+     }
+    ],
+    [
+     "f6",
+     "Page zero, slot five. Postgres goes straight there."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 One small row",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. The first one. You ask for one tiny row. How much does Postgres read?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "The whole page. Eight kilobytes."
+    ],
+    [
+     "r2",
+     "And if that page is already in memory, it reads nothing from the disk at all."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 A full page",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "The page is full. And you add one more row. What happens?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "Postgres looks for another page with enough room."
+    ],
+    [
+     "s2",
+     "And if there is none, it adds a new page, to the end of the file."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A table is a file, cut into pages."
+    ],
+    [
+     "m2",
+     "Two. A page has slots at the top, and rows at the bottom."
+    ],
+    [
+     "m3",
+     "Three. Page and slot, are the address of a row."
+    ],
+    [
+     "m4",
+     "Four. An index is a sorted list, of addresses.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "Next, we open that index. And you'll find one person in two hundred thousand, with only a few jumps. See you there.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

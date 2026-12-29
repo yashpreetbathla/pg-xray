@@ -48,6 +48,9 @@ const writeLS = (k: string, v: string) => {
   }
 };
 
+/** `#lab/vacuum` opens the lab on that lesson (the films link here). */
+const linkedLesson = () => LESSONS.findIndex((l) => `#lab/${l.presetId}` === window.location.hash);
+
 const VACUUM_RE = /^Heap2\/(VACUUM|PRUNE_VACUUM)/;
 
 export default function App() {
@@ -66,8 +69,9 @@ export default function App() {
 
   // ---- ui ----
   const simple = useSimple();
-  const [mode, setModeState] = useState<Mode>(() => (readLS(LS_MODE) === "free" ? "free" : "tour"));
+  const [mode, setModeState] = useState<Mode>(() => (linkedLesson() < 0 && readLS(LS_MODE) === "free" ? "free" : "tour"));
   const [lessonIdx, setLessonIdx] = useState(() => {
+    if (linkedLesson() >= 0) return linkedLesson();
     const n = Number(readLS(LS_LESSON));
     return Number.isInteger(n) && n >= 0 && n < LESSONS.length ? n : 0;
   });

@@ -1,0 +1,78 @@
+/* The films keep their own black page in both themes: they are drawings, not interface. */
+.ink {
+  --bone: 236 234 224;
+  --lemon: 242 242 154;
+  background: #000;
+  color: #eceae0;
+  font-family: "Shantell Sans Variable", "Comic Sans MS", cursive;
+  color-scheme: dark;
+  min-height: 100%;
+}
+.ink h1, .ink h2, .ink h3 { font-weight: 700; letter-spacing: 0; color: #eceae0; }
+.ink button, .ink textarea { font: inherit; }
+.ink :focus-visible { outline: 2px solid #f2f29a; outline-offset: 3px; }
+
+.ink-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.ink-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ink-tap { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; cursor: pointer; }
+
+/* sized in em, so the same panel fits inside a scaled stage and under it on a phone */
+.ink-panel { display: flex; flex-direction: column; gap: 0.7em; line-height: 1.35; }
+.ink-panel h2 { font-size: 1.5em; line-height: 1.1; }
+.ink-panel form { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7em; }
+.ink-dim { color: #a9a79c; }
+.ink-red { color: #f66c60; }
+.ink-green { color: #7edeae; }
+.ink-orange { color: #fbb062; }
+.ink-code { width: 100%; margin: 0; padding: 0.7em 0.9em; border: 2px solid #55554e; border-radius: 12px 9px 14px 8px !important; background: #0c0c0b; color: #eceae0; font-family: "JetBrains Mono Variable", ui-monospace, monospace !important; font-size: 0.74em !important; line-height: 1.55; white-space: pre-wrap; resize: none; }
+.ink-options { display: flex; flex-direction: column; align-items: stretch; gap: 0.55em; }
+.ink-btn { padding: 0.45em 1.1em; border: 2.5px solid #eceae0; border-radius: 13px 9px 15px 8px / 9px 14px 9px 13px !important; color: #eceae0; background: #000; text-align: left; transition: background-color 0.15s, color 0.15s; }
+.ink-btn:hover:not(:disabled) { background: #22221e; }
+.ink-btn:disabled { opacity: 0.5; }
+.ink-main { border-color: #f2f29a; background: #f2f29a; color: #000; font-weight: 650; }
+.ink-main:hover:not(:disabled) { background: #fbffc9; }
+.ink-quiet { border-color: #55554e; color: #a9a79c; }
+.ink-chips { display: flex; flex-wrap: wrap; gap: 0.45em; }
+.ink-chip { padding: 0.2em 0.8em; border: 2px solid #78c0fc; border-radius: 10px 13px 9px 12px !important; color: #78c0fc; font-size: 0.86em !important; }
+.ink-chip:hover:not(:disabled) { background: #78c0fc; color: #000; }
+.ink-chip:disabled { opacity: 0.5; }
+.ink-said { display: flex; flex-direction: column; gap: 0.35em; }
+.ink-found { color: #f2f29a; }
+.ink-next { position: sticky; bottom: -6px; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.1em; padding: 0.4em 0; background: #000; }
+.ink-next a, .ink a.ink-link { color: #a9a79c; text-decoration: underline; text-decoration-color: #55554e; text-underline-offset: 0.25em; }
+.ink-next a:hover, .ink a.ink-link:hover { color: #eceae0; }
+
+.ink-bar { display: flex; align-items: center; gap: 14px; padding: 10px 16px 12px; }
+.ink-icon { display: grid; place-items: center; width: 40px; height: 40px; color: #eceae0; }
+.ink-icon[aria-pressed="true"] { color: #f2f29a; }
+.ink-time { min-width: 92px; color: #98968c; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ink-track { position: relative; flex: 1; display: flex; gap: 4px; height: 40px; align-items: center; }
+.ink-seg { position: relative; height: 40px; min-width: 0; display: flex; align-items: center; }
+.ink-seg > span { display: block; width: 100%; height: 5px; background: #33332e; overflow: hidden; transition: height 0.12s; }
+.ink-seg:hover > span { height: 9px; }
+.ink-seg i { display: block; height: 100%; background: #f2f29a; }
+.ink-seg b { position: absolute; right: -7px; width: 12px; height: 12px; border: 2.5px solid #78c0fc; background: #000; border-radius: 50% !important; z-index: 1; }
+.ink-seg b[data-done="true"] { background: #78c0fc; }
+.ink-seg em { position: absolute; bottom: 34px; left: 0; padding: 2px 9px; background: #22221e; font-style: normal; font-size: 14px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 2; }
+.ink-seg:hover em, .ink-seg:focus-visible em { opacity: 1; }
+.ink-cc { position: absolute; left: 0; right: 0; bottom: 1.2%; text-align: center; pointer-events: none; }
+.ink-cc span { padding: 0.15em 0.6em; background: rgb(0 0 0 / 0.82); color: #eceae0; font-size: clamp(13px, 1.7cqw, 30px); }
+
+.ink-path { position: relative; display: flex; flex-direction: column; }
+.ink-step { position: relative; display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 20px; align-items: center; padding: 15px 0; text-align: left; }
+.ink-step::before { content: ""; position: absolute; left: 27px; top: 0; bottom: 0; width: 2px; background: #33332e; }
+.ink-dot { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border: 2.5px solid #55554e; border-radius: 50% 47% 52% 48% / 48% 52% 47% 51% !important; background: #000; color: #98968c; font-size: 22px; font-weight: 700; }
+a.ink-step .ink-dot { border-color: #f2f29a; color: #f2f29a; }
+a.ink-step[data-done="true"] .ink-dot { background: #f2f29a; color: #000; }
+a.ink-step:hover h3 { color: #f2f29a; }
+.ink-step h3 { font-size: 24px; line-height: 1.2; }
+.ink-step p { color: #98968c; font-size: 16px; line-height: 1.4; }
+.ink-step small { color: #98968c; font-size: 15px; text-align: right; white-space: nowrap; }
+@media (max-width: 640px) {
+  .ink-step { grid-template-columns: 56px 1fr; gap: 2px 14px; }
+  .ink-step small { grid-column: 2; text-align: left; white-space: normal; }
+  .ink-time { flex: 1; min-width: 0; }
+  .ink-bar { flex-wrap: wrap; gap: 0 10px; }
+  .ink-track { order: -1; flex-basis: 100%; height: 32px; }
+  .ink-step h3 { font-size: 21px; }
+}

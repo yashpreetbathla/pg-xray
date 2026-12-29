@@ -1,0 +1,248 @@
+{
+ "nav": [
+  "LOOP",
+  "HASH",
+  "MERGE",
+  "MEMORY",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Two long lists",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "Two lists. On the left, two hundred thousand people. On the right, a hundred thousand orders."
+    ],
+    [
+     "o2",
+     "Which order belongs to whom?"
+    ],
+    [
+     "o3",
+     "If you compare everybody with everything, that's twenty billion comparisons.",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "Nobody has time for that. So Postgres knows three smarter ways."
+    ],
+    [
+     "i2",
+     "A loop. A hash table. And a zipper."
+    ],
+    [
+     "i3",
+     "And you'll see, when it takes which one."
+    ]
+   ]
+  },
+  {
+   "id": "loop",
+   "title": "Way one: the loop",
+   "nav": "LOOP",
+   "lines": [
+    [
+     "l1",
+     "Way one. The nested loop."
+    ],
+    [
+     "l2",
+     "Take the first person. Find their orders, with an index. Then take the next person, and look again."
+    ],
+    [
+     "l3",
+     "For five people, that's five quick jumps. It's hard to be faster than that."
+    ],
+    [
+     "l4",
+     "But for two hundred thousand people, it's two hundred thousand jumps."
+    ],
+    [
+     "l5",
+     "Start with five people. And look at the plan."
+    ]
+   ]
+  },
+  {
+   "id": "hash",
+   "title": "Way two: the hash table",
+   "nav": "HASH",
+   "lines": [
+    [
+     "h1",
+     "Way two. The hash join."
+    ],
+    [
+     "h2",
+     "First, read one table, and put every row into a box. The number of the box is calculated from the id.",
+     {
+      "say": "First, read one table, and put every row into a box. The number of the box is calculated from the I D."
+     }
+    ],
+    [
+     "h3",
+     "Then, read the other table. For every row, calculate the same number. And look into only one box."
+    ],
+    [
+     "h4",
+     "Every table is read just once. And you don't need an index."
+    ],
+    [
+     "h5",
+     "Now, join everybody with everything. Which way will Postgres take?"
+    ]
+   ]
+  },
+  {
+   "id": "merge",
+   "title": "Way three: the zipper",
+   "nav": "MERGE",
+   "lines": [
+    [
+     "g1",
+     "Way three. The merge join. Think of a zipper."
+    ],
+    [
+     "g2",
+     "Both lists are sorted by the same number. Put one finger on each of them."
+    ],
+    [
+     "g3",
+     "The finger with the smaller number moves on. And when both are the same, you have a match."
+    ],
+    [
+     "g4",
+     "You never have to go back. But both lists must be sorted. And an index already is."
+    ],
+    [
+     "g5",
+     "It's also very good, if you only need the first ten. Look."
+    ]
+   ]
+  },
+  {
+   "id": "memory",
+   "title": "When it doesn't fit",
+   "nav": "MEMORY",
+   "lines": [
+    [
+     "k1",
+     "One more thing. All these boxes need memory. How much, is a setting. It's called work mem."
+    ],
+    [
+     "k2",
+     "If the boxes don't fit, Postgres cuts the work into parts, and puts them on the disk."
+    ],
+    [
+     "k3",
+     "It still works. But it takes longer."
+    ],
+    [
+     "k4",
+     "And careful. Every sort, and every join, can use that much. In every connection. So don't just set it to one gigabyte."
+    ],
+    [
+     "k5",
+     "Take the memory away, and find the parts in the plan."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Planned for five",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. Postgres expects five rows. But a hundred thousand come. What happens?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "It chose the loop. And now the loop runs a hundred thousand times."
+    ],
+    [
+     "a2",
+     "This is one of the most common reasons for a slow query."
+    ],
+    [
+     "a3",
+     "The guess was wrong. So the way was wrong, too."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 No index",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "There's no index on the orders. Which join is still a good one?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "The hash join. It reads both tables once, and doesn't need an index."
+    ],
+    [
+     "b2",
+     "The loop would have to read all the orders again. For every single person."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. The loop is best for a few rows, and an index."
+    ],
+    [
+     "m2",
+     "Two. The hash join is best for a lot of rows."
+    ],
+    [
+     "m3",
+     "Three. The merge join needs two sorted lists."
+    ],
+    [
+     "m4",
+     "Four. Too little memory means parts on the disk.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "In the next one, a clock is ticking. In every Postgres, all over the world.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

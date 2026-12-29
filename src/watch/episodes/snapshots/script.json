@@ -1,0 +1,247 @@
+{
+ "nav": [
+  "PHOTO",
+  "USUAL",
+  "STRICT",
+  "CONFLICT",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Ten, or eleven?",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You count your points. Twice, in the same minute."
+    ],
+    [
+     "o2",
+     "The first time, it's ten. The second time, it's eleven."
+    ],
+    [
+     "o3",
+     "Did you count wrong? Or did the world change, while you were looking?",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "In Postgres, a query never looks at the live table. It looks at a photo."
+    ],
+    [
+     "i2",
+     "The only question is: when was the photo taken?",
+     {
+      "say": "The only question is, when was the photo taken?"
+     }
+    ],
+    [
+     "i3",
+     "That's what isolation levels are about. And you'll try the two most important ones."
+    ]
+   ]
+  },
+  {
+   "id": "photo",
+   "title": "The snapshot",
+   "nav": "PHOTO",
+   "lines": [
+    [
+     "p1",
+     "You know that there can be many copies of one row. Old ones, and new ones."
+    ],
+    [
+     "p2",
+     "So when your query starts, Postgres takes a photo. It's called a snapshot."
+    ],
+    [
+     "p3",
+     "It's tiny. It doesn't copy any rows. It only writes down, which transactions are finished, and which ones are still running."
+    ],
+    [
+     "p4",
+     "Then it looks at every copy. Was the writer finished, when I took my photo? Then I can see it."
+    ],
+    [
+     "p5",
+     "Was it already replaced, by somebody who was finished? Then I skip it."
+    ],
+    [
+     "p6",
+     "This is how small a real snapshot is."
+    ]
+   ]
+  },
+  {
+   "id": "usual",
+   "title": "A new photo every time",
+   "nav": "USUAL",
+   "lines": [
+    [
+     "u1",
+     "In the normal mode, every query takes a new photo. Even inside of one transaction."
+    ],
+    [
+     "u2",
+     "This mode is called read committed. It's what you get, if you don't ask for anything else."
+    ],
+    [
+     "u3",
+     "You start a transaction, and you read the score of ada. It's ten.",
+     {
+      "say": "You start a transaction, and you read the score of Ada. It's ten."
+     }
+    ],
+    [
+     "u4",
+     "Then, somebody else adds a point, and commits. You read again. What do you see?"
+    ]
+   ]
+  },
+  {
+   "id": "strict",
+   "title": "One photo for everything",
+   "nav": "STRICT",
+   "lines": [
+    [
+     "s1",
+     "Sometimes, that's not good enough. A report with ten queries should describe one moment. Not ten."
+    ],
+    [
+     "s2",
+     "So you ask for repeatable read. Now, the photo is taken only once. At your first query."
+    ],
+    [
+     "s3",
+     "And every query after that, looks at the same photo."
+    ],
+    [
+     "s4",
+     "The same story again. What do you see now?"
+    ]
+   ]
+  },
+  {
+   "id": "conflict",
+   "title": "Keeping its word",
+   "nav": "CONFLICT",
+   "lines": [
+    [
+     "c1",
+     "That error is not a bug. It's Postgres, keeping its word."
+    ],
+    [
+     "c2",
+     "Your photo says ten. But in the real table, it's already eleven. If you could write now, one point might get lost."
+    ],
+    [
+     "c3",
+     "So your program has to be ready for this. Catch the error, and start again, with a new photo."
+    ],
+    [
+     "c4",
+     "There's also a third mode, called serializable. It even finds problems between different rows."
+    ],
+    [
+     "c5",
+     "Then, the result is always as if everybody had come one after the other. But you'll have to try again more often."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Not committed yet",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. Can you ever see a change, that somebody has not committed yet?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "Not in Postgres. Not in any mode."
+    ],
+    [
+     "a2",
+     "You can ask for read uncommitted. But it behaves just like read committed."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Read, add, write",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Your program reads the score. It adds one. And it writes the result back. What can go wrong?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "Two people read ten. And both of them write eleven. One point is lost."
+    ],
+    [
+     "b2",
+     "So let the database add. Set score, to score plus one."
+    ],
+    [
+     "b3",
+     "Or lock the row, when you read it. With select, for update."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A query looks at a photo, not at the live table."
+    ],
+    [
+     "m2",
+     "Two. Read committed. A new photo for every query."
+    ],
+    [
+     "m3",
+     "Three. Repeatable read. One photo for the whole transaction."
+    ],
+    [
+     "m4",
+     "Four. If there's a conflict, start again.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "But there's a price. As long as somebody holds an old photo, nobody can clean up. That's the next one.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

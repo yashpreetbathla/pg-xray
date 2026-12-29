@@ -5,9 +5,10 @@ import { pageinspect } from "@electric-sql/pglite/contrib/pageinspect";
 import { pg_walinspect } from "@electric-sql/pglite/contrib/pg_walinspect";
 import { pg_visibility } from "@electric-sql/pglite/contrib/pg_visibility";
 import seedSql from "../../db/seed.sql?raw";
-import { snapshot, walBetween } from "@shared/inspect";
+import { snapshot } from "@shared/inspect";
 import { PRESETS } from "@shared/presets";
 import type { Preset, RunResult, Snapshot } from "@shared/types";
+import { runOn } from "./run";
 
 const DATA_DIR = "idb://pg-xray";
 const LOCK = "pg-xray-database";
@@ -94,19 +95,6 @@ function exclusive<T>(fn: (db: PGlite) => Promise<T>): Promise<T> {
   return next;
 }
 
-const lsnNow = async (db: PGlite) =>
-  (await db.query<{ l: string }>(`SELECT pg_current_wal_insert_lsn()::text AS l`)).rows[0].l;
-
-/** Command tag of the last statement, e.g. "UPDATE" (PGlite doesn't return one). */
-function commandOf(sql: string): string | undefined {
-  const stmts = sql
-    .replace(/--.*$/gm, "")
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return stmts.at(-1)?.split(/\s+/)[0]?.toUpperCase();
-}
-
 export const engine = {
   /** Resolves once Postgres has booted in this tab. */
   ready: () => boot().then(() => undefined),
@@ -129,55 +117,7 @@ export const engine = {
       return snapshot(db);
     }),
 
-  run: (sqlIn: string): Promise<RunResult> =>
-    exclusive(async (db) => {
-      const sql = sqlIn.trim();
-      const before = await snapshot(db);
-      const startLsn = await lsnNow(db);
-
-      const t0 = performance.now();
-      let error: string | undefined;
-      let last: { rows: Record<string, unknown>[]; fields: { name: string }[]; affectedRows?: number } | undefined;
-      try {
-        const results = await db.exec(sql);
-        last = results.at(-1) as typeof last;
-      } catch (e) {
-        error = e instanceof Error ? e.message : String(e);
-      }
-      const durationMs = Math.round((performance.now() - t0) * 10) / 10;
-
-      // One shared session: never let a stray BEGIN (or a failed transaction) leak
-      // into the next run. Outside a transaction this is a harmless no-op warning.
-      await db.exec(`ROLLBACK`).catch(() => {});
-
-      const endLsn = await lsnNow(db);
-      // pg_walinspect only reads flushed WAL and PGlite has no background WAL writer.
-      // A non-transactional logical message with flush=true pushes everything before
-      // it to "disk"; we read strictly up to endLsn so the message itself never shows.
-      await db.query(`SELECT pg_logical_emit_message(false, 'pg-xray', 'flush', true)`);
-      await db.query(`SELECT pg_stat_force_next_flush()`);
-
-      const records = await walBetween(db, startLsn, endLsn);
-      const bytes = Number(
-        (await db.query<{ b: string }>(`SELECT ($2::pg_lsn - $1::pg_lsn)::bigint::text AS b`, [startLsn, endLsn]))
-          .rows[0].b,
-      );
-      const after = await snapshot(db);
-
-      return {
-        ok: !error,
-        sql,
-        error,
-        command: error ? undefined : commandOf(sql),
-        rowCount: last?.affectedRows ?? last?.rows?.length ?? null,
-        fields: last?.fields?.map((f) => f.name),
-        rows: last?.rows?.slice(0, 50),
-        durationMs,
-        wal: { startLsn, endLsn, bytes, records },
-        before,
-        after,
-      };
-    }),
+  run: (sql: string): Promise<RunResult> => exclusive((db) => runOn(db, sql)),
 
   /** Nuclear option: drop the IndexedDB copy entirely (next boot re-seeds). */
   wipe: async () => {

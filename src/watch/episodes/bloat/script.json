@@ -1,0 +1,273 @@
+{
+ "nav": [
+  "SIZE",
+  "WHEN",
+  "BLOCKED",
+  "TUNE",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Ten times bigger",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "Your table has a hundred thousand rows. It always had."
+    ],
+    [
+     "o2",
+     "But the file is ten times bigger than last year."
+    ],
+    [
+     "o3",
+     "And every day, your queries get a little slower.",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "This is called bloat. And most busy tables get some of it, sooner or later."
+    ],
+    [
+     "i2",
+     "You'll make it happen. You'll see why it doesn't just go away. And you'll find out who is to blame."
+    ]
+   ]
+  },
+  {
+   "id": "size",
+   "title": "It doesn't shrink",
+   "nav": "SIZE",
+   "lines": [
+    [
+     "s1",
+     "You know the rule. An update writes a new copy. And the old one stays, until VACUUM comes.",
+     {
+      "say": "You know the rule. An update writes a new copy. And the old one stays, until vacuum comes."
+     }
+    ],
+    [
+     "s2",
+     "So update every row once, and the table is twice as big."
+    ],
+    [
+     "s3",
+     "Then, VACUUM comes. And now, careful. The file does not get smaller.",
+     {
+      "say": "Then, vacuum comes. And now, careful. The file does not get smaller."
+     }
+    ],
+    [
+     "s4",
+     "The space is free again. But only for new rows, in this table."
+    ],
+    [
+     "s5",
+     "Only when the last pages of the file are completely empty, they are cut off."
+    ],
+    [
+     "s6",
+     "Try it. Update every row. Clean up. And update again."
+    ]
+   ]
+  },
+  {
+   "id": "when",
+   "title": "The helper",
+   "nav": "WHEN",
+   "lines": [
+    [
+     "w1",
+     "Of course, nobody runs VACUUM by hand every day. Postgres has a helper. It's called autovacuum.",
+     {
+      "say": "Of course, nobody runs vacuum by hand every day. Postgres has a helper. It's called auto vacuum."
+     }
+    ],
+    [
+     "w2",
+     "About once a minute, it looks for tables with enough dead rows."
+    ],
+    [
+     "w3",
+     "And enough means: fifty rows, plus twenty percent of the table.",
+     {
+      "say": "And enough means, fifty rows, plus twenty percent of the table."
+     }
+    ],
+    [
+     "w4",
+     "For a small table, that's perfect. But what about a hundred million rows?"
+    ],
+    [
+     "w5",
+     "Then there are twenty million dead rows, before anybody starts to clean."
+    ],
+    [
+     "w6",
+     "Calculate it for a few tables."
+    ]
+   ]
+  },
+  {
+   "id": "blocked",
+   "title": "The forgotten transaction",
+   "nav": "BLOCKED",
+   "lines": [
+    [
+     "b1",
+     "And sometimes, VACUUM runs all the time. And still, nothing gets clean.",
+     {
+      "say": "And sometimes, vacuum runs all the time. And still, nothing gets clean."
+     }
+    ],
+    [
+     "b2",
+     "Remember its one question. Can anybody still see this?"
+    ],
+    [
+     "b3",
+     "Somebody opened a transaction this morning. And then, forgot about it."
+    ],
+    [
+     "b4",
+     "Its photo is from this morning. So everything that died since then, has to stay."
+    ],
+    [
+     "b5",
+     "Five rows get a new copy. How many of the old ones can VACUUM remove?",
+     {
+      "say": "Five rows get a new copy. How many of the old ones can vacuum remove?"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "tune",
+   "title": "What you can do",
+   "nav": "TUNE",
+   "lines": [
+    [
+     "t1",
+     "So, what can you do? Three things."
+    ],
+    [
+     "t2",
+     "One. For a big table, don't wait for twenty percent. One percent is often better."
+    ],
+    [
+     "t3",
+     "Two. Find the old transactions, and end them."
+    ],
+    [
+     "t4",
+     "Three. Be careful with VACUUM FULL. It really makes the file smaller. But nobody can use the table, until it's done.",
+     {
+      "say": "Three. Be careful with vacuum full. It really makes the file smaller. But nobody can use the table, until it's done."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Delete almost everything",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You delete ninety percent of a table. How much space does your disk get back?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "Probably almost nothing. The rows that are left, are spread over all the pages."
+    ],
+    [
+     "a2",
+     "The space is free. But only for new rows in the same table."
+    ],
+    [
+     "a3",
+     "If you want it back, you have to rebuild the table."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Turn it off?",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Autovacuum makes your disk busy. Should you turn it off?",
+     {
+      "say": "Auto vacuum makes your disk busy. Should you turn it off?",
+      "think": 5
+     }
+    ],
+    [
+     "c1",
+     "No. That's like not washing the dishes, because washing is work."
+    ],
+    [
+     "c2",
+     "Let it run more often. Then, there's less to do each time."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. VACUUM makes space free. It doesn't make the file smaller.",
+     {
+      "say": "One. Vacuum makes space free. It doesn't make the file smaller."
+     }
+    ],
+    [
+     "m2",
+     "Two. Autovacuum starts at twenty percent. For big tables, that's late.",
+     {
+      "say": "Two. Auto vacuum starts at twenty percent. For big tables, that's late."
+     }
+    ],
+    [
+     "m3",
+     "Three. One old transaction can stop the cleaning."
+    ],
+    [
+     "m4",
+     "Four. Clean often, and a little.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "Now you know how the data lives. In the next one, we look at the brain. How does Postgres decide, what to do?",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

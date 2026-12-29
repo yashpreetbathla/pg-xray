@@ -104,6 +104,7 @@ export function JourneyPage() {
         <header className="flex h-14 shrink-0 items-center gap-4 border-b border-rule px-4 sm:px-6">
           <span aria-hidden className="grid h-[18px] w-[18px] place-items-center bg-lemon font-mono text-[12px] font-bold leading-none text-ground">X</span>
           <h1 className="flex-1 truncate text-[16px]">pg x-ray</h1>
+          <a href="#learn" className="text-[13px] text-dim underline decoration-rule-strong underline-offset-4 transition-colors hover:text-bone">Learn from zero</a>
           <a href="#lab" className="text-[13px] text-dim underline decoration-rule-strong underline-offset-4 transition-colors hover:text-bone">Open the lab</a>
           <button type="button" className="btn-secondary" onClick={toggle} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
             {theme === "light" ? <Moon size={13} strokeWidth={1.5} /> : <Sun size={13} strokeWidth={1.5} />}

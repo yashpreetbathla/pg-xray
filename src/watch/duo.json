@@ -1,0 +1,253 @@
+{
+ "wait": [
+  {
+   "who": "a",
+   "sql": "BEGIN;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "waiting",
+   "out": "",
+   "late": {
+    "after": 3,
+    "state": "ok",
+    "out": ""
+   }
+  },
+  {
+   "who": "a",
+   "sql": "COMMIT;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "12"
+  }
+ ],
+ "deadlock": [
+  {
+   "who": "a",
+   "sql": "BEGIN;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "BEGIN;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 2;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 2;",
+   "state": "waiting",
+   "out": "",
+   "late": {
+    "after": 5,
+    "state": "error",
+    "out": "ERROR:  deadlock detected"
+   }
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "waiting",
+   "out": "",
+   "late": {
+    "after": 5,
+    "state": "ok",
+    "out": ""
+   }
+  }
+ ],
+ "committed": [
+  {
+   "who": "a",
+   "sql": "BEGIN;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "10"
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "11"
+  },
+  {
+   "who": "a",
+   "sql": "COMMIT;",
+   "state": "ok",
+   "out": ""
+  }
+ ],
+ "repeatable": [
+  {
+   "who": "a",
+   "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "10"
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "10"
+  },
+  {
+   "who": "a",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "error",
+   "out": "ERROR:  could not serialize access due to concurrent update"
+  },
+  {
+   "who": "a",
+   "sql": "ROLLBACK;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT score FROM users WHERE id = 1;",
+   "state": "ok",
+   "out": "11"
+  }
+ ],
+ "oldquery": [
+  {
+   "who": "a",
+   "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "SELECT count(*) FROM users;",
+   "state": "ok",
+   "out": "5"
+  },
+  {
+   "who": "b",
+   "sql": "UPDATE users SET score = score + 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "VACUUM VERBOSE users;",
+   "state": "ok",
+   "out": "tuples: 0 removed, 10 remain, 5 are dead but not yet removable"
+  },
+  {
+   "who": "a",
+   "sql": "COMMIT;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "VACUUM VERBOSE users;",
+   "state": "ok",
+   "out": "tuples: 5 removed, 5 remain, 0 are dead but not yet removable"
+  }
+ ],
+ "standby": [
+  {
+   "who": "a",
+   "sql": "SELECT count(*) FROM users;",
+   "state": "ok",
+   "out": "5"
+  },
+  {
+   "who": "b",
+   "sql": "SELECT count(*) FROM users;",
+   "state": "ok",
+   "out": "5"
+  },
+  {
+   "who": "a",
+   "sql": "INSERT INTO users VALUES (6, 'linus', 'linus@torvalds.dev', 60);",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "SELECT name FROM users WHERE id = 6;",
+   "state": "ok",
+   "out": "linus"
+  },
+  {
+   "who": "b",
+   "sql": "DELETE FROM users WHERE id = 6;",
+   "state": "error",
+   "out": "ERROR:  cannot execute DELETE in a read-only transaction"
+  }
+ ],
+ "logical": [
+  {
+   "who": "a",
+   "sql": "INSERT INTO users VALUES (6, 'linus', 'linus@torvalds.dev', 60);",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "a",
+   "sql": "UPDATE users SET score = score + 1 WHERE id = 1;",
+   "state": "ok",
+   "out": ""
+  },
+  {
+   "who": "b",
+   "sql": "SELECT data FROM pg_logical_slot_get_changes(…);",
+   "state": "ok",
+   "out": "table public.users: INSERT: id[integer]:6 name[text]:'linus' email[text]:'linus@torvalds.dev' score[integer]:60\ntable public.users: UPDATE: id[integer]:1 name[text]:'ada' email[text]:'ada@lovelace.dev' score[integer]:11"
+  }
+ ]
+}

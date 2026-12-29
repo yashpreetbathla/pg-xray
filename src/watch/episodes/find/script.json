@@ -1,0 +1,285 @@
+{
+ "nav": [
+  "PROBLEM",
+  "TREE",
+  "JUMP",
+  "GROW",
+  "LIMITS",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "A million books",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "A library with a million books. And you want one of them."
+    ],
+    [
+     "o2",
+     "You could walk along every shelf. That takes all day."
+    ],
+    [
+     "o3",
+     "Or, you ask three people. And after the third answer, the book is in your hand.",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "That's how an index works. Every answer tells you, where to ask next."
+    ],
+    [
+     "i2",
+     "It's called a B-tree. And you're going to walk down a real one, page by page.",
+     {
+      "say": "It's called a B tree. And you're going to walk down a real one, page by page."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "problem",
+   "title": "One in two hundred thousand",
+   "nav": "PROBLEM",
+   "lines": [
+    [
+     "p1",
+     "Here's a table with two hundred thousand people. It has more than twelve hundred pages."
+    ],
+    [
+     "p2",
+     "You want only one of them. Number 137,042.",
+     {
+      "say": "You want only one of them. Number one hundred thirty seven thousand, and forty two."
+     }
+    ],
+    [
+     "p3",
+     "Without an index, Postgres reads every page. All of them. For one row."
+    ],
+    [
+     "p4",
+     "A sorted list would help. But that list is long, too. It has more than five hundred pages of its own."
+    ],
+    [
+     "p5",
+     "So how do you find the right page in the list? You make a list, of the list."
+    ]
+   ]
+  },
+  {
+   "id": "tree",
+   "title": "A list of lists",
+   "nav": "TREE",
+   "lines": [
+    [
+     "t1",
+     "This is the trick. At the bottom, there are the leaves. Every id, in order, with the address of its row.",
+     {
+      "say": "This is the trick. At the bottom, there are the leaves. Every I D, in order, with the address of its row."
+     }
+    ],
+    [
+     "t2",
+     "Above them, there are a few pages with signposts. From this id on, go to that page.",
+     {
+      "say": "Above them, there are a few pages with signposts. From this I D on, go to that page."
+     }
+    ],
+    [
+     "t3",
+     "And above those, there's one single page. The root. Every search starts there."
+    ],
+    [
+     "t4",
+     "Now you. Pick any id, and follow the way down.",
+     {
+      "say": "Now you. Pick any I D, and follow the way down."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "jump",
+   "title": "Four pages",
+   "nav": "JUMP",
+   "lines": [
+    [
+     "j1",
+     "Count the pages. Root. Middle. Leaf. And then, the row itself."
+    ],
+    [
+     "j2",
+     "Four pages. Instead of more than twelve hundred."
+    ],
+    [
+     "j3",
+     "But that only works for the id. The name has no index.",
+     {
+      "say": "But that only works for the I D. The name has no index."
+     }
+    ],
+    [
+     "j4",
+     "So, how many pages will Postgres read, if you search by name?"
+    ]
+   ]
+  },
+  {
+   "id": "grow",
+   "title": "It grows at the top",
+   "nav": "GROW",
+   "lines": [
+    [
+     "g1",
+     "And what happens when the table grows? This is the beautiful part."
+    ],
+    [
+     "g2",
+     "One page of signposts, points to hundreds of pages below it."
+    ],
+    [
+     "g3",
+     "So one more level, means hundreds of times more rows."
+    ],
+    [
+     "g4",
+     "Three levels are enough for about thirty million numbers. Four, for several billion."
+    ],
+    [
+     "g5",
+     "When a page is full, it splits into two. And when the root splits, there's a new root above it."
+    ],
+    [
+     "g6",
+     "So the tree grows at the top. And every leaf is always the same distance away."
+    ]
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "When it doesn't help",
+   "nav": "LIMITS",
+   "lines": [
+    [
+     "l1",
+     "But an index only helps, if your question fits its order."
+    ],
+    [
+     "l2",
+     "Think of a phone book. It's sorted by last name. Now find everybody, whose first name is Ada."
+    ],
+    [
+     "l3",
+     "You have to read the whole book."
+    ],
+    [
+     "l4",
+     "The same thing happens here. We build an index on the name. But the query asks for the name in small letters."
+    ],
+    [
+     "l5",
+     "For Postgres, that's a different value. Will it use the index?"
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Last name, first name",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You have an index on last name, and first name, together. Does it help you to find everybody with the first name Ada?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "Not much. It's sorted by last name first. The Adas are spread over the whole list."
+    ],
+    [
+     "r2",
+     "Since version 18, Postgres can sometimes skip from one last name to the next. That helps, if there are only a few of them.",
+     {
+      "say": "Since version eighteen, Postgres can sometimes skip from one last name to the next. That helps, if there are only a few of them."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Half of the table",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "You ask for half of the table. Should Postgres use the index?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "Usually not. That would be a hundred thousand jumps."
+    ],
+    [
+     "s2",
+     "Reading everything once, from start to end, is cheaper."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A B-tree is a sorted list, with signposts above it.",
+     {
+      "say": "One. A B tree is a sorted list, with signposts above it."
+     }
+    ],
+    [
+     "m2",
+     "Two. Every search starts at the root."
+    ],
+    [
+     "m3",
+     "Three. Three levels are enough for millions of rows."
+    ],
+    [
+     "m4",
+     "Four. It only helps, if your question fits its order.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "In the next one, you'll change a row. And something strange will happen. See you there.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

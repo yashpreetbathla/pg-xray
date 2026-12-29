@@ -1,0 +1,255 @@
+{
+ "nav": [
+  "STREAM",
+  "STANDBY",
+  "LATE",
+  "CHANGES",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "The server burns down",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "Your server burns down."
+    ],
+    [
+     "o2",
+     "One minute later, everything works again. On another server, in another city."
+    ],
+    [
+     "o3",
+     "And all your rows are there. How?",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "You already know the answer. It's the notebook."
+    ],
+    [
+     "i2",
+     "Every change is in the WAL, in the right order. So send the notes away, and let somebody else repeat them.",
+     {
+      "say": "Every change is in the wall, in the right order. So send the notes away, and let somebody else repeat them."
+     }
+    ],
+    [
+     "i3",
+     "This is called replication. And it puts together almost everything that you've learned."
+    ]
+   ]
+  },
+  {
+   "id": "stream",
+   "title": "A river of notes",
+   "nav": "STREAM",
+   "lines": [
+    [
+     "s1",
+     "This is your server. It's called the primary. And this one is the standby."
+    ],
+    [
+     "s2",
+     "The standby starts with a full copy of all the files."
+    ],
+    [
+     "s3",
+     "And from then on, it gets every new note. And repeats it."
+    ],
+    [
+     "s4",
+     "It's the same thing that Postgres does after a crash. A standby is just a server, that never stops repeating."
+    ],
+    [
+     "s5",
+     "So, what exactly travels to the other city? Make a change, and read the notes."
+    ]
+   ]
+  },
+  {
+   "id": "standby",
+   "title": "Only for reading",
+   "nav": "STANDBY",
+   "lines": [
+    [
+     "y1",
+     "And while it waits for an emergency, the standby can be useful. You can read from it."
+    ],
+    [
+     "y2",
+     "So your big reports can run there. And the primary has less to do."
+    ],
+    [
+     "y3",
+     "But can you also change something on the standby? Try it."
+    ]
+   ]
+  },
+  {
+   "id": "late",
+   "title": "A little late",
+   "nav": "LATE",
+   "lines": [
+    [
+     "l1",
+     "The standby is always a little late. Usually, it's only a few milliseconds."
+    ],
+    [
+     "l2",
+     "But if the primary dies, in exactly this moment, the last notes are lost."
+    ],
+    [
+     "l3",
+     "So you can ask Postgres to wait. Then, saved means: the note is on both servers.",
+     {
+      "say": "So you can ask Postgres to wait. Then, saved means, the note is on both servers."
+     }
+    ],
+    [
+     "l4",
+     "That's safer. But now, every commit has to travel to the other city, and back."
+    ],
+    [
+     "l5",
+     "And if your only standby is gone, your commits wait. So most people use at least two."
+    ]
+   ]
+  },
+  {
+   "id": "changes",
+   "title": "Pages, or changes?",
+   "nav": "CHANGES",
+   "lines": [
+    [
+     "c1",
+     "There's a second way to use the notes. A standby copies pages. Byte for byte."
+    ],
+    [
+     "c2",
+     "But sometimes, you don't want pages. You want to know what happened. This row was added. That row was changed."
+    ],
+    [
+     "c3",
+     "So Postgres can read its own notes, and translate them back into rows. This is called logical decoding."
+    ],
+    [
+     "c4",
+     "That's how your changes can flow into a newer version of Postgres. Or into a completely different system."
+    ],
+    [
+     "c5",
+     "Look at the translation."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 One week off",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. The standby was off for a week. Can it catch up?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "Only if the primary has kept all the notes since then."
+    ],
+    [
+     "a2",
+     "A replication slot makes sure of that. But then, the notes pile up. Until the disk is full."
+    ],
+    [
+     "a3",
+     "So give the slot a limit. And watch it."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 The wrong table",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Somebody deletes your most important table. By mistake. Does the standby save you?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "No. It repeats that note, too. A moment later, the table is gone on both."
+    ],
+    [
+     "b2",
+     "For that, you need a backup. And all the notes since then."
+    ],
+    [
+     "b3",
+     "Then you can repeat them, and stop one minute before the mistake."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A standby repeats the notes, and never stops."
+    ],
+    [
+     "m2",
+     "Two. You can read from it. But you can't change it."
+    ],
+    [
+     "m3",
+     "Three. It's a little late. Unless you wait for it."
+    ],
+    [
+     "m4",
+     "Four. A standby is not a backup.",
+     {
+      "pause": 0.9
+     }
+    ],
+    [
+     "m5",
+     "And that was the last lesson. You started with one name, on one page."
+    ],
+    [
+     "m6",
+     "And now you know its whole life. How it's written, found, changed, locked, cleaned, frozen. And sent around the world."
+    ],
+    [
+     "m7",
+     "The lab is open. Go, and break something. Good luck.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

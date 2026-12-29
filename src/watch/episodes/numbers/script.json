@@ -1,0 +1,256 @@
+{
+ "nav": [
+  "CIRCLE",
+  "DANGER",
+  "FREEZE",
+  "WATCH",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Four billion",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "Every transaction that changes something, gets a number. You've seen them. 662. 664.",
+     {
+      "say": "Every transaction that changes something, gets a number. You've seen them. Six six two. Six six four."
+     }
+    ],
+    [
+     "o2",
+     "There are about four billion numbers. That sounds like a lot."
+    ],
+    [
+     "o3",
+     "But with two thousand changes per second, they're used up in less than a month."
+    ],
+    [
+     "o4",
+     "And then?",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "Then, they start again from the beginning. And without one clever trick, that would be a disaster."
+    ],
+    [
+     "i2",
+     "It's called wraparound. Big companies had to stop their databases because of it."
+    ],
+    [
+     "i3",
+     "You'll see how it works, how Postgres prevents it, and which number you should watch."
+    ]
+   ]
+  },
+  {
+   "id": "circle",
+   "title": "A circle, not a line",
+   "nav": "CIRCLE",
+   "lines": [
+    [
+     "c1",
+     "The numbers don't lie on a line. They lie on a circle."
+    ],
+    [
+     "c2",
+     "This is you. The two billion numbers behind you, are the past. The two billion in front of you, are the future."
+    ],
+    [
+     "c3",
+     "When Postgres finds a row, it asks: is this number in my past? Only then, you can see it.",
+     {
+      "say": "When Postgres finds a row, it asks, is this number in my past? Only then, you can see it."
+     }
+    ],
+    [
+     "c4",
+     "And with every new number, you take one step forward."
+    ],
+    [
+     "c5",
+     "So every row gets older. Look at the age of our rows. And then, use up a thousand numbers."
+    ]
+   ]
+  },
+  {
+   "id": "danger",
+   "title": "The row that vanishes",
+   "nav": "DANGER",
+   "lines": [
+    [
+     "d1",
+     "Now, imagine a row that is very old. Two billion steps behind you."
+    ],
+    [
+     "d2",
+     "You take one more step. And suddenly, it's not behind you any more. It's in front of you."
+    ],
+    [
+     "d3",
+     "It's in the future. And what comes from the future, you can't see. The row is still on the page. But for you, it's gone."
+    ],
+    [
+     "d4",
+     "Postgres doesn't let it come that far. Shortly before that, it stops giving out new numbers."
+    ],
+    [
+     "d5",
+     "You can still read. But you can't change anything any more."
+    ]
+   ]
+  },
+  {
+   "id": "freeze",
+   "title": "Frozen",
+   "nav": "FREEZE",
+   "lines": [
+    [
+     "f1",
+     "So, here's the trick. When a row is old enough, everybody can see it. Who wrote it, doesn't matter any more."
+    ],
+    [
+     "f2",
+     "So VACUUM puts a mark on it. Frozen. It means: older than everything.",
+     {
+      "say": "So vacuum puts a mark on it. Frozen. It means, older than everything."
+     }
+    ],
+    [
+     "f3",
+     "From now on, nobody looks at its number. And the circle can turn as often as it wants."
+    ],
+    [
+     "f4",
+     "Do it. Freeze the whole table."
+    ]
+   ]
+  },
+  {
+   "id": "watch",
+   "title": "The number to watch",
+   "nav": "WATCH",
+   "lines": [
+    [
+     "w1",
+     "Normally, all of this happens on its own. Autovacuum does it, long before it's dangerous.",
+     {
+      "say": "Normally, all of this happens on its own. Auto vacuum does it, long before it's dangerous."
+     }
+    ],
+    [
+     "w2",
+     "At an age of two hundred million, it comes to your table. Even if you have turned it off."
+    ],
+    [
+     "w3",
+     "But if something is in its way, a forgotten transaction, for example, then the age just keeps growing."
+    ],
+    [
+     "w4",
+     "So there's one number that you should watch. How old is the oldest number, in the whole database?"
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Only reading",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You only read. Does that use up a number?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "No. A transaction gets a number, when it changes something."
+    ],
+    [
+     "a2",
+     "That's why the age grows fast on a busy server. And slowly on a quiet one."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 No more writes",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Your server doesn't accept any changes, because the numbers are running out. What do you do?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "First of all, don't panic. Your data is safe."
+    ],
+    [
+     "b2",
+     "Then, find what's in the way. An old transaction. Or a forgotten replication slot."
+    ],
+    [
+     "b3",
+     "And then, run a normal VACUUM. The oldest tables first.",
+     {
+      "say": "And then, run a normal vacuum. The oldest tables first."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. The numbers go around in a circle."
+    ],
+    [
+     "m2",
+     "Two. A row that's too old, would end up in the future."
+    ],
+    [
+     "m3",
+     "Three. Freezing stops that. For good."
+    ],
+    [
+     "m4",
+     "Four. Watch the age of your database.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "There's one more lesson. And in that one, we burn down the server. See you there.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

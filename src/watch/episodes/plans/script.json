@@ -1,0 +1,272 @@
+{
+ "nav": [
+  "CHOICE",
+  "COST",
+  "GUESS",
+  "WRONG",
+  "READ",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "How do you get there?",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You want to go to the next city. You could walk. You could drive. Or take the train."
+    ],
+    [
+     "o2",
+     "You don't try all of them. You guess, which one is the fastest."
+    ],
+    [
+     "o3",
+     "Postgres does the same. For every single query.",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "SQL only says, what you want. It never says, how to get it.",
+     {
+      "say": "S Q L only says, what you want. It never says, how to get it."
+     }
+    ],
+    [
+     "i2",
+     "The part that decides how, is called the planner."
+    ],
+    [
+     "i3",
+     "You'll see its plans. And you'll catch it, when it guesses wrong."
+    ]
+   ]
+  },
+  {
+   "id": "choice",
+   "title": "Read, or jump",
+   "nav": "CHOICE",
+   "lines": [
+    [
+     "c1",
+     "For one table, there are two main ways. Read everything, from start to end. Or jump, with an index."
+    ],
+    [
+     "c2",
+     "Jumping is great, if you need a few rows. But every jump costs something."
+    ],
+    [
+     "c3",
+     "If you need almost everything, jumping is like buying a thousand eggs. One by one."
+    ],
+    [
+     "c4",
+     "Here, the id has an index. And you ask for ninety percent of the table. Will Postgres use it?",
+     {
+      "say": "Here, the I D has an index. And you ask for ninety percent of the table. Will Postgres use it?"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "cost",
+   "title": "Points, not seconds",
+   "nav": "COST",
+   "lines": [
+    [
+     "k1",
+     "How does it know? It doesn't try both ways. It calculates."
+    ],
+    [
+     "k2",
+     "Reading one page, in order, costs one point. Jumping to a page, costs four."
+    ],
+    [
+     "k3",
+     "And every row costs a tiny bit, too."
+    ],
+    [
+     "k4",
+     "Our table has 1,274 pages, and two hundred thousand rows. Together, that makes 3,774 points.",
+     {
+      "say": "Our table has twelve hundred and seventy four pages, and two hundred thousand rows. Together, that makes three thousand, seven hundred, and seventy four points."
+     }
+    ],
+    [
+     "k5",
+     "It does this for every possible way. And the cheapest one wins."
+    ],
+    [
+     "k6",
+     "The points are not seconds. They are only there to compare."
+    ]
+   ]
+  },
+  {
+   "id": "guess",
+   "title": "The sample",
+   "nav": "GUESS",
+   "lines": [
+    [
+     "g1",
+     "But to calculate, it has to know how many rows will come out. Before it has read a single one."
+    ],
+    [
+     "g2",
+     "So Postgres takes a sample, from time to time. Usually, thirty thousand rows."
+    ],
+    [
+     "g3",
+     "It writes down what's typical. How many different values are there? And which ones are common?"
+    ],
+    [
+     "g4",
+     "And from that, it guesses. City seven? That's about two percent. So, about four thousand people."
+    ]
+   ]
+  },
+  {
+   "id": "wrong",
+   "title": "The classic mistake",
+   "nav": "WRONG",
+   "lines": [
+    [
+     "w1",
+     "Usually, that's good enough. But there's one classic mistake."
+    ],
+    [
+     "w2",
+     "City seven is in country zero. So everybody who lives in city seven, also lives in country zero."
+    ],
+    [
+     "w3",
+     "But Postgres looks at every column on its own. Two percent for the city. Twenty percent for the country. And it multiplies."
+    ],
+    [
+     "w4",
+     "So it expects only about eight hundred people. How many will it really find?"
+    ]
+   ]
+  },
+  {
+   "id": "read",
+   "title": "How to read a plan",
+   "nav": "READ",
+   "lines": [
+    [
+     "r1",
+     "So when a query is slow, run EXPLAIN ANALYZE. And don't try to read everything.",
+     {
+      "say": "So when a query is slow, run explain analyze. And don't try to read everything."
+     }
+    ],
+    [
+     "r2",
+     "Look for one thing. Where is the guess far away from the real number?"
+    ],
+    [
+     "r3",
+     "That's often where the trouble starts. Because everything above it, is built on a wrong guess."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Fast yesterday",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. Yesterday, the query was fast. Today, it's slow. And nobody changed it. What happened?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "Maybe Postgres has a new plan."
+    ],
+    [
+     "a2",
+     "The table has grown. Or the statistics are old, after a big import."
+    ],
+    [
+     "a3",
+     "So run ANALYZE after a big import. It's cheap.",
+     {
+      "say": "So run analyze after a big import. It's cheap."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Ten rows",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Your table has ten rows, and an index. But Postgres doesn't use the index. Is it a bug?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "No. Ten rows fit on one single page."
+    ],
+    [
+     "b2",
+     "It just reads that page. There's nothing cheaper than that."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. You say what. The planner decides how."
+    ],
+    [
+     "m2",
+     "Two. The plan with the fewest points wins."
+    ],
+    [
+     "m3",
+     "Three. The points come from a guess. And the guess comes from a sample."
+    ],
+    [
+     "m4",
+     "Four. Look for the place where the guess is wrong.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "That was one table. In the next one, there are two.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}

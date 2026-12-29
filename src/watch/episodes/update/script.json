@@ -1,0 +1,96 @@
+{
+  "nav": ["WHY", "PAGE", "UPDATE", "INDEX", "CLEAN UP", "PRACTISE"],
+  "scenes": [
+    { "id": "open", "title": "Two adas", "nav": null, "lines": [
+      ["o1", "You change one number, in one row."],
+      ["o2", "Postgres says, done."],
+      ["o3", "But look inside the page. The old number is still there."],
+      ["o4", "And next to it, there's a second copy of the row.", { "pause": 0.5 }],
+      ["o5", "But why?", { "pause": 0.8 }]
+    ] },
+    { "id": "title", "title": "Introduction", "nav": null, "lines": [
+      ["i1", "When you update a row, Postgres doesn't change it. It writes a new one."],
+      ["i2", "It sounds wasteful. But it's one of the best ideas in the whole system."],
+      ["i3", "You'll see why it's there, what it costs, and who cleans up."]
+    ] },
+    { "id": "why", "title": "Why keep the old row?", "nav": "WHY", "lines": [
+      ["w1", "Imagine two people, at the same moment."],
+      ["w2", "One is reading a long report. The other one is changing a number."],
+      ["w3", "If the number changes in the middle, the report is half old, and half new. That's a wrong report."],
+      ["w4", "Or, one of them has to wait."],
+      ["w5", "Postgres has a third answer. Keep both versions."],
+      ["w6", "The report still sees the old one. Whoever comes later, sees the new one."],
+      ["w7", "Nobody waits. This idea is called MVCC.", { "say": "The reader doesn't wait, and the writer doesn't wait. This idea is called, M V C C." }]
+    ] },
+    { "id": "picture", "title": "A notebook, written in pen", "nav": "WHY", "lines": [
+      ["b1", "Here's a picture to hold on to. A notebook, written in pen."],
+      ["b2", "You can't erase. So you cross out the old line, and write a new one below."],
+      ["b3", "A Postgres table is a notebook, written in pen."]
+    ] },
+    { "id": "page", "title": "Two hidden numbers", "nav": "PAGE", "lines": [
+      ["p1", "This is the real page of our table. Slots at the top, rows at the bottom."],
+      ["p2", "And every row carries two hidden numbers."],
+      ["p3", "xmin. The transaction that wrote this row.", { "say": "X min. The transaction that wrote this row." }],
+      ["p4", "And xmax. The transaction that replaced it, or deleted it. Zero means, nobody did.", { "say": "And X max. The transaction that replaced it, or deleted it. Zero means, nobody did." }]
+    ] },
+    { "id": "update", "title": "Watch one update", "nav": "UPDATE", "lines": [
+      ["u1", "Now, one update. Ada gets one more point. Watch the page."],
+      ["u2", "First, a new copy of ada goes into the free space. With the new score.", { "say": "First, a new copy of Ada goes into the free space. With the new score." }],
+      ["u3", "Then the old copy gets a number in xmax. It was replaced, by this transaction.", { "say": "Then, the old copy gets a number in X max. It was replaced, by this transaction." }],
+      ["u4", "And it gets a pointer, to the new copy."],
+      ["u5", "That's all. Nothing was erased. The old score is still there."],
+      ["u6", "Don't just believe me. Run it, and look at the real page."]
+    ] },
+    { "id": "index", "title": "The expensive part", "nav": "INDEX", "lines": [
+      ["x1", "But there's a catch. Indexes."],
+      ["x2", "An index is a sorted list of addresses. And the new copy, has a new address."],
+      ["x3", "So normally, every index on the table needs a new entry. Even an index on a column that you didn't touch."],
+      ["x4", "Ten indexes? Then one small update means ten more writes."]
+    ] },
+    { "id": "hot", "title": "The shortcut: HOT", "nav": "INDEX", "lines": [
+      ["h1", "So Postgres has a shortcut. It works when two things are true."],
+      ["h2", "One. You didn't change any indexed column."],
+      ["h3", "Two. The new copy fits on the same page."],
+      ["h4", "Then, the indexes are not touched at all. They still point to slot one."],
+      ["h5", "And from slot one, Postgres follows the pointer, to the new copy."],
+      ["h6", "It's called a HOT update. And it's why a little free space on every page is a good thing."],
+      ["h7", "Your update of the score was HOT. Now change an email. The table has two indexes. How many of them get a new entry?"]
+    ] },
+    { "id": "clean", "title": "Who cleans up?", "nav": "CLEAN UP", "lines": [
+      ["v1", "Now the old copies pile up. Nobody can see them any more. But they still take space."],
+      ["v2", "They're called dead rows. And a table that is full of them, is bloated."],
+      ["v3", "Then VACUUM comes. For every old copy, it asks one question.", { "say": "Then, vacuum comes. For every old copy, it asks one question." }],
+      ["v4", "Can anybody still see this?"],
+      ["v5", "If not, the space is free again."],
+      ["v6", "Look at slot one. The index still points here. So the slot stays, and it only says: go to slot six.", { "say": "Look at slot one. The index still points here. So the slot stays, and it only says, go to slot six." }],
+      ["v7", "Clean it up yourself. Run VACUUM, and watch the slots.", { "say": "Clean it up yourself. Run vacuum, and watch the slots." }]
+    ] },
+    { "id": "q1", "title": "Q1 The big rollback", "nav": "PRACTISE", "lines": [
+      ["q1", "Three questions. You update a million rows. Then you roll back. Is the table as small as before?", { "think": 5 }],
+      ["r1", "No. The million new copies are already in the file."],
+      ["r2", "The rollback only says, that transaction doesn't count. The copies are dead."],
+      ["r3", "They stay there, until VACUUM comes.", { "say": "They stay there, until vacuum comes." }]
+    ] },
+    { "id": "q2", "title": "Q2 One more index", "nav": "PRACTISE", "lines": [
+      ["q2", "You add an index on score. And the score changes all day long. What did you just lose?", { "think": 5 }],
+      ["s1", "HOT. The score is an indexed column now."],
+      ["s2", "So every update has to write to every index."],
+      ["s3", "An index makes reading faster. But it's never free."]
+    ] },
+    { "id": "q3", "title": "Q3 The report from yesterday", "nav": "PRACTISE", "lines": [
+      ["q3", "A report started yesterday, and it's still running. Now the table grows and grows. Why?", { "think": 5 }],
+      ["k1", "Remember the question. Can anybody still see this?"],
+      ["k2", "The report can. It still needs the rows from yesterday."],
+      ["k3", "So VACUUM can't remove anything that died since then.", { "say": "So vacuum can't remove anything, that died since then." }]
+    ] },
+    { "id": "remember", "title": "Five things to remember", "nav": "PRACTISE", "lines": [
+      ["m0", "Let's finish, with five things to remember."],
+      ["m1", "One. An update writes a new copy."],
+      ["m2", "Two. xmin says who wrote it. xmax says who replaced it.", { "say": "Two. X min says who wrote it. X max says who replaced it." }],
+      ["m3", "Three. Readers don't wait for writers."],
+      ["m4", "Four. Same page, and no indexed column. That's HOT."],
+      ["m5", "Five. Old copies stay, until VACUUM comes.", { "say": "Five. Old copies stay, until vacuum comes.", "pause": 0.8 }],
+      ["m6", "Now you know something, that many people who use Postgres every day don't. See you in the next one.", { "pause": 1.2 }]
+    ] }
+  ]
+}

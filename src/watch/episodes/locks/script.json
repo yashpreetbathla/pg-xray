@@ -1,0 +1,265 @@
+{
+ "nav": [
+  "WAIT",
+  "LOCK",
+  "DEADLOCK",
+  "ORDER",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "The last ticket",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "There's one ticket left. And two people click on buy, at the same moment."
+    ],
+    [
+     "o2",
+     "Who gets it?"
+    ],
+    [
+     "o3",
+     "And how does the database make sure, that it's not both of them?",
+     {
+      "pause": 0.8
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "The answer is a lock. You don't see it. But it's there, in every update that you run."
+    ],
+    [
+     "i2",
+     "Today, you'll make somebody wait. You'll find out where a lock is hidden. And you'll build a deadlock."
+    ]
+   ]
+  },
+  {
+   "id": "wait",
+   "title": "The second one waits",
+   "nav": "WAIT",
+   "lines": [
+    [
+     "w1",
+     "You know the rule. Readers don't wait for writers. The old copies take care of that."
+    ],
+    [
+     "w2",
+     "But two writers, on the same row? They can't both be first."
+    ],
+    [
+     "w3",
+     "So, you change the score of ada. But you don't commit yet.",
+     {
+      "say": "So, you change the score of Ada. But you don't commit yet."
+     }
+    ],
+    [
+     "w4",
+     "And now, somebody else wants to change the same row. What does Postgres do?"
+    ]
+   ]
+  },
+  {
+   "id": "lock",
+   "title": "Where is the lock?",
+   "nav": "LOCK",
+   "lines": [
+    [
+     "l1",
+     "So where is this lock? Is there a big list, of all the locked rows?"
+    ],
+    [
+     "l2",
+     "No. A list like that could fill the whole memory. Postgres writes the lock into the row itself."
+    ],
+    [
+     "l3",
+     "Do you remember xmax? The transaction that replaced the row. It has a second job.",
+     {
+      "say": "Do you remember X max? The transaction that replaced the row. It has a second job."
+     }
+    ],
+    [
+     "l4",
+     "If you only lock a row, your number goes into xmax, too. With a small mark, that says: only locked.",
+     {
+      "say": "If you only lock a row, your number goes into X max, too. With a small mark that says, only locked."
+     }
+    ],
+    [
+     "l5",
+     "So you can lock a million rows, and the list in memory doesn't get any longer."
+    ],
+    [
+     "l6",
+     "Look for yourself. This locks ada, and changes nothing.",
+     {
+      "say": "Look for yourself. This locks Ada, and changes nothing."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "deadlock",
+   "title": "The circle",
+   "nav": "DEADLOCK",
+   "lines": [
+    [
+     "d1",
+     "Waiting is fine. As long as somebody can finish."
+    ],
+    [
+     "d2",
+     "But look at this. You hold ada, and you want grace.",
+     {
+      "say": "But look at this. You hold Ada, and you want Grace."
+     }
+    ],
+    [
+     "d3",
+     "Somebody else holds grace. And wants ada.",
+     {
+      "say": "Somebody else holds Grace. And wants Ada."
+     }
+    ],
+    [
+     "d4",
+     "You wait for them. And they wait for you. This would never end."
+    ],
+    [
+     "d5",
+     "It's called a deadlock. Build one, and see what Postgres does."
+    ]
+   ]
+  },
+  {
+   "id": "order",
+   "title": "The simple rule",
+   "nav": "ORDER",
+   "lines": [
+    [
+     "r1",
+     "How do you avoid that? It's surprisingly simple."
+    ],
+    [
+     "r2",
+     "Everybody takes the locks in the same order. First ada, then grace. Always.",
+     {
+      "say": "Everybody takes the locks in the same order. First Ada, then Grace. Always."
+     }
+    ],
+    [
+     "r3",
+     "Then the second person already waits at the first door. And there can't be a circle."
+    ],
+    [
+     "r4",
+     "And keep your transactions short. A lock on a row lives, until you commit."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 One millisecond",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You add a column to a table. It takes one millisecond. But the whole website stops. Why?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "a1",
+     "It needs a lock on the whole table. And it has to wait, because a long query is still reading."
+    ],
+    [
+     "a2",
+     "And everybody who comes later, waits behind it. Even the readers."
+    ],
+    [
+     "a3",
+     "So set a short lock timeout. If it doesn't work, try again later."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Lunch",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "You change a row. You forget to commit. And you go for lunch. What happens?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "b1",
+     "Your lock stays. Everybody who wants to change that row, waits for you."
+    ],
+    [
+     "b2",
+     "And VACUUM can't clean up behind you, either.",
+     {
+      "say": "And vacuum can't clean up behind you, either."
+     }
+    ],
+    [
+     "b3",
+     "There's a setting that ends such a forgotten transaction, after some time."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. Two writers on one row? The second one waits."
+    ],
+    [
+     "m2",
+     "Two. The lock is written into the row."
+    ],
+    [
+     "m3",
+     "Three. In a deadlock, Postgres stops one of the two."
+    ],
+    [
+     "m4",
+     "Four. Same order for everybody, and short transactions.",
+     {
+      "pause": 0.8
+     }
+    ],
+    [
+     "m5",
+     "In the next one, we look at the readers. What exactly do they see? It's not as clear as you think.",
+     {
+      "pause": 1.2
+     }
+    ]
+   ]
+  }
+ ]
+}
