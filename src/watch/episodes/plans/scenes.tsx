@@ -13,8 +13,8 @@ export const scenes: Record<string, SceneDraw> = {
         {[["walk", 0.45, -230, C.red, "5 hours"], ["drive", 0.62, 0, C.orange, "40 minutes"], ["train", 0.82, 230, C.green, "25 minutes"]].map(([w, f, bend, color, time]) => (
           <G key={String(w)}>
             <Arrow from={[480, 475]} to={[1485, 475]} bend={Number(bend)} color={String(color)} at={c("o1", Number(f))} dur={0.9} />
-            <Write x={965} y={457 + Number(bend) * 0.5} size={40} color={String(color)} anchor="end" at={c("o1", Number(f)) + 0.3}>{String(w)}</Write>
-            <Write x={985} y={457 + Number(bend) * 0.5} size={32} color={C.gray} at={c("o2", 0.5)}>{`about ${time}?`}</Write>
+            <Write x={965} y={(Number(bend) > 0 ? 520 : 457) + Number(bend) * 0.5} size={40} color={String(color)} anchor="end" at={c("o1", Number(f)) + 0.3}>{String(w)}</Write>
+            <Write x={985} y={(Number(bend) > 0 ? 520 : 457) + Number(bend) * 0.5} size={32} color={C.gray} at={c("o2", 0.5)}>{`about ${time}?`}</Write>
           </G>
         ))}
       </G>
@@ -39,7 +39,7 @@ export const scenes: Record<string, SceneDraw> = {
       <G>
         <Write x={150} y={610} size={46} weight={650} color={C.green} at={c("c1", 0.72)}>jump with an index</Write>
         {Array.from({ length: 14 }, (_, i) => <Box key={i} x={150 + i * 116} y={640} w={96} h={92} r={8} at={c("c1", 0.72) + i * 0.03} color={[5, 8, 12].includes(i) ? C.green : "#4A4A44"} seed={i + 1} />)}
-        {[5, 8, 12].map((k, i) => <Arrow key={k} from={[[590, 788, 1136][i], [596, 630, 630][i]]} to={[198 + k * 116 - 6, 632]} bend={[-14, -44, -56][i]} color={C.green} at={c("c2", 0.2) + i * 0.4} dur={0.3} />)}
+        {[5, 8, 12].map((k, i) => <Arrow key={k} from={[[630, 788, 1136][i], [596, 630, 630][i]]} to={[198 + k * 116 - 6, 632]} bend={[-14, -44, -56][i]} color={C.green} at={c("c2", 0.2) + i * 0.4} dur={0.3} />)}
       </G>
       <Write x={960} y={830} size={42} color={C.gray} anchor="middle" at={c("c3", 0.5)}>1,000 eggs, one by one?</Write>
       <Punch at={c("c4", 0.7)} y={960}>90 percent: read, or jump?</Punch>
