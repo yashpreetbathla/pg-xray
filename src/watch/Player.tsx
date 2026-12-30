@@ -405,7 +405,7 @@ export function Player({ episode, next }: { episode: Episode; next?: Episode }) 
               >
                 <span><i style={{ width: `${p * 100}%` }} /></span>
                 {episode.stops[s.id] ? <b data-done={passed.has(s.id)} /> : null}
-                <em>{title}</em>
+                <em data-left={s.start + s.end > timings.duration || undefined}>{title}</em>
               </button>
             );
           })}

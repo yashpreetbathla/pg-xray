@@ -54,6 +54,7 @@
 .ink-seg b { position: absolute; right: -7px; width: 12px; height: 12px; border: 2.5px solid #78c0fc; background: #000; border-radius: 50% !important; z-index: 1; }
 .ink-seg b[data-done="true"] { background: #78c0fc; }
 .ink-seg em { position: absolute; bottom: 34px; left: 0; padding: 2px 9px; background: #22221e; font-style: normal; font-size: 14px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 2; }
+.ink-seg em[data-left] { left: auto; right: 0; }
 .ink-seg:hover em, .ink-seg:focus-visible em { opacity: 1; }
 .ink-cc { position: absolute; left: 0; right: 0; bottom: 1.2%; text-align: center; pointer-events: none; }
 .ink-cc span { padding: 0.15em 0.6em; background: rgb(0 0 0 / 0.82); color: #eceae0; font-size: clamp(13px, 1.7cqw, 30px); }
