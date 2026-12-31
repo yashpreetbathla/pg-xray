@@ -29,7 +29,10 @@ export type Cue = ((line: string, frac?: number) => number) & {
 
 export type SceneDraw = (props: { c: Cue }) => ReactNode;
 
-export type StopView = "table" | "page" | "index" | "wal" | "runs" | "crash" | "tree" | "plan" | "size" | "duo";
+export type StopView = "table" | "page" | "index" | "wal" | "runs" | "crash" | "tree" | "plan" | "size" | "duo" | "walk" | "levels" | "explain";
+
+/** `says`: what this statement asks for, in plain English */
+export type Chip = { label: string; sql: string; says: string };
 
 /** The film pauses here and the viewer takes over, on a real Postgres. */
 export type Stop = {
@@ -39,12 +42,17 @@ export type Stop = {
   /** run after the seed, so every viewer starts from the same table */
   setup: string[];
   sql: string;
+  says?: string;
   /** ready-made statements to try */
-  chips?: { label: string; sql: string }[];
+  chips?: Chip[];
   /** `before`: for two people, the step the question comes just before */
   guess?: { options: string[]; right: number; why: string; before?: number };
   /** two recorded connections, revealed one step at a time */
   duo?: { steps: DuoStep[]; names: [string, string] };
+  /** walk down an index by hand, first to this id */
+  walk?: number;
+  /** Postgres is supposed to refuse this one */
+  fails?: boolean;
   /** said once the statement has run */
   after?: string;
   link?: { href: string; label: string };

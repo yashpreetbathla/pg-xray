@@ -42,6 +42,10 @@
      "The desk is called shared buffers. It's the memory, that all connections share."
     ],
     [
+     "i2b",
+     "A buffer is a spot on the desk, for exactly one page."
+    ],
+    [
      "i3",
      "You'll see what's on it, who has to leave, and what happens to a page that you changed."
     ]
@@ -134,6 +138,10 @@
      "Later, somebody carries the page to the shelf. A checkpoint does it. Or the background writer."
     ],
     [
+     "c4b",
+     "That's a small helper, that does only this. All day long."
+    ],
+    [
      "c5",
      "And if nobody did it in time, your own query has to do it. And that makes it slower."
     ],
@@ -161,7 +169,7 @@
     ],
     [
      "r2",
-     "The operating system keeps pages in memory, too. And every query needs some, to sort and to join."
+     "The operating system keeps pages in memory, too. That's the program below all the others, like Linux. And every query needs some memory, to sort and to join."
     ]
    ]
   },
@@ -172,7 +180,7 @@
    "lines": [
     [
      "q2",
-     "The plan of a query says, read. Does it mean, that the disk was used?",
+     "The plan of a query is the list of its steps. And there, you find the word, read. Does it mean, that the disk was used?",
      {
       "think": 5
      }
@@ -209,6 +217,21 @@
     [
      "k2",
      "So the pages that everybody needs, can stay."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Have a look around on the desk."
+    ],
+    [
+     "z2",
+     "How big is it? What lies on it? And how much of it is dirty?"
     ]
    ]
   },

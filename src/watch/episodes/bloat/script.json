@@ -39,6 +39,10 @@
      "This is called bloat. And most busy tables get some of it, sooner or later."
     ],
     [
+     "i1b",
+     "To bloat means, to swell up. Like a balloon. More and more space, for the same data."
+    ],
+    [
      "i2",
      "You'll make it happen. You'll see why it doesn't just go away. And you'll find out who is to blame."
     ]
@@ -223,6 +227,21 @@
     [
      "c2",
      "Let it run more often. Then, there's less to do each time."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Make a mess, and clean it up."
+    ],
+    [
+     "z2",
+     "And ask Postgres, how many dead rows it has counted."
     ]
    ]
   },

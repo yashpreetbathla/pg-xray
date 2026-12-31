@@ -1,0 +1,252 @@
+{
+ "nav": [
+  "PACKAGE",
+  "COMMIT",
+  "ROLLBACK",
+  "NUMBER",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Where is the money?",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You send ten euros to a friend."
+    ],
+    [
+     "o2",
+     "The bank takes ten euros away from you."
+    ],
+    [
+     "o3",
+     "And in this moment, the computer stops. Your friend gets nothing."
+    ],
+    [
+     "o4",
+     "So where is the money?",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "A database must never stop halfway. So it makes a promise. All of it, or nothing."
+    ],
+    [
+     "i2",
+     "This promise is called a transaction. And it's one of the most important words in this course."
+    ]
+   ]
+  },
+  {
+   "id": "money",
+   "title": "Two changes, one package",
+   "nav": "PACKAGE",
+   "lines": [
+    [
+     "a1",
+     "Sending money is really two changes. Ten less for you. And ten more for your friend."
+    ],
+    [
+     "a2",
+     "Only one of the two would be a disaster."
+    ],
+    [
+     "a3",
+     "So you put both of them into one package. And this package is the transaction."
+    ],
+    [
+     "a4",
+     "You open the package with the word, begin."
+    ]
+   ]
+  },
+  {
+   "id": "commit",
+   "title": "Commit: keep it",
+   "nav": "COMMIT",
+   "lines": [
+    [
+     "b1",
+     "Then you make your changes. As many as you want."
+    ],
+    [
+     "b2",
+     "So far, only you can see them. For everybody else, nothing has happened yet."
+    ],
+    [
+     "b3",
+     "And when you're happy, you say, commit. It means: I'm done. Keep it."
+    ],
+    [
+     "b4",
+     "And in this moment, all the changes count. All of them, at once."
+    ],
+    [
+     "b5",
+     "Try it. Grace gives five points to ada. Two changes, in one package."
+    ]
+   ]
+  },
+  {
+   "id": "rollback",
+   "title": "Rollback: forget it",
+   "nav": "ROLLBACK",
+   "lines": [
+    [
+     "c1",
+     "But what if you change your mind, in the middle?"
+    ],
+    [
+     "c2",
+     "Then you say, rollback. It means: forget it."
+    ],
+    [
+     "c3",
+     "And everything in the package is gone. As if it had never happened."
+    ],
+    [
+     "c4",
+     "Postgres does the same, when there's an error in the middle. Or when the power goes out."
+    ],
+    [
+     "c5",
+     "Let's test that. This package deletes everybody. And then, it says rollback. Who is still there?"
+    ]
+   ]
+  },
+  {
+   "id": "alone",
+   "title": "One sentence, one package",
+   "nav": "ROLLBACK",
+   "lines": [
+    [
+     "d1",
+     "And if you never say begin?"
+    ],
+    [
+     "d2",
+     "Then every single statement gets a package of its own. A statement is one sentence of SQL. One order for Postgres."
+    ],
+    [
+     "d3",
+     "So you've been using transactions all the time. You just couldn't see them."
+    ]
+   ]
+  },
+  {
+   "id": "number",
+   "title": "Every package has a number",
+   "nav": "NUMBER",
+   "lines": [
+    [
+     "e1",
+     "Every package that changes something, gets a number. The next one gets the next number. And so on."
+    ],
+    [
+     "e2",
+     "It's called the transaction id. And Postgres writes it onto every row, that this package has written."
+    ],
+    [
+     "e3",
+     "That's how it knows later, who wrote what. And if it counts."
+    ],
+    [
+     "e4",
+     "Ask for your number. And then, ask again."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 The laptop dies",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You say begin. You delete all the users. And then, your laptop dies. Are the users gone?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "No. You never said commit."
+    ],
+    [
+     "r2",
+     "The package was never finished. So nothing in it counts."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Only reading",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "You only want to read something. Do you need a transaction for that?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "There always is one. But for a single question, you don't have to think about it."
+    ],
+    [
+     "s2",
+     "If you ask several questions, and the answers have to fit together, then open one yourself."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A transaction is a package. All of it, or nothing."
+    ],
+    [
+     "m2",
+     "Two. Commit means: keep it."
+    ],
+    [
+     "m3",
+     "Three. Rollback means: forget it."
+    ],
+    [
+     "m4",
+     "Four. Every package that changes something, has a number.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "And with these numbers, Postgres does something strange. It never changes a row. That's the next one.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

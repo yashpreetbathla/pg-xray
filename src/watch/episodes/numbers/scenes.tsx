@@ -1,7 +1,7 @@
 import { Arrow, C, G, Label, Punch, Stroke, Title, Write, easeInOut, prog, useT } from "../../ink";
 import { facts } from "../../facts";
 import { PageSketch } from "../../PageSketch";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const R = 290;
@@ -120,5 +120,6 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["You only read.", "Does that use up a number?"]} answers={[{ at: c("a1"), head: "No", sub: "you get one when you change something" }, { at: c("a2"), head: "So a busy server ages fast", sub: "and a quiet one slowly" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Your server accepts no more changes:", "the numbers are running out. What now?"]} answers={[{ at: c("b1"), head: "Don't panic", sub: "your data is safe, and you can read it" }, { at: c("b2"), head: "Find what's in the way", sub: "old transactions, forgotten replication slots" }, { at: c("b3"), head: "A normal VACUUM, oldest tables first", sub: "not VACUUM FULL" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["pg_current_xact_id()", "VACUUM (FREEZE) users;", "age(relfrozenxid)"]} />,
   remember: ({ c }) => <Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "The numbers go around in a circle" }, { at: "m2", text: "Too old means: in the future" }, { at: "m3", text: "Frozen rows are safe, for good" }, { at: "m4", text: "Watch age(datfrozenxid)" }]} />,
 };

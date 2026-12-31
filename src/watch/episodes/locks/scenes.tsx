@@ -1,7 +1,7 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
 import { PageSketch } from "../../PageSketch";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const Lock = ({ x, y, at, color = C.lemon, s = 1 }: { x: number; y: number; at: number; color?: string; s?: number }) => (
@@ -104,5 +104,6 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["Adding a column takes 1 millisecond.", "Why does the whole website stop?"]} answers={[{ at: c("a1"), head: "It waits for a lock on the table", sub: "a long query is still reading" }, { at: c("a2"), head: "And everybody waits behind it", sub: "even those who only read" }, { at: c("a3"), head: "Set lock_timeout, and try again", sub: "better to fail fast than to block everybody" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["You forget to commit, and go for lunch.", "What happens?"]} answers={[{ at: c("b1"), head: "Your lock stays", sub: "who wants that row, waits for you" }, { at: c("b2"), head: "VACUUM is held back, too", sub: "your transaction is still open" }, { at: c("b3"), head: "There's a timeout for that", sub: "idle_in_transaction_session_timeout" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["LOCK TABLE users;", "SELECT … FOR UPDATE;", "pg_locks"]} />,
   remember: ({ c }) => <Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "Two writers, one row: the second waits" }, { at: "m2", text: "The lock is written into the row" }, { at: "m3", text: "Deadlock: Postgres stops one of the two" }, { at: "m4", text: "Same order, short transactions" }]} />,
 };

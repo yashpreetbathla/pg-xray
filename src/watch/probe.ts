@@ -19,32 +19,53 @@ export type PlanNode = {
   "Hash Batches"?: number;
   Plans?: PlanNode[];
 };
-export type Extra = { tree?: TreePath; plan?: PlanNode; size?: { pages: number; dead: number } };
+export type Extra = { tree?: TreePath; plan?: PlanNode; size?: { pages: number; dead: number }; levels?: Levels };
+/** How many pages each level of an index has, the root first. */
+export type Levels = { pages: number[]; rows: number };
+
+/** One line on an index page. On the upper levels it's a signpost: from this number on, go to that page. On a leaf it's the address of a row. */
+export type Sign = { from: number | null; blk: number; slot: number };
+export type SignPage = { blk: number; level: number; signs: Sign[]; high: number | null; /** how many there are, when only some are listed */ count?: number };
 
 /** int4 keys come out of bt_page_items as "77 97 01 00 …", lowest byte first */
 const int4 = (data: string | null) => (data ? data.split(" ").slice(0, 4).reduce((n, b, i) => n + parseInt(b, 16) * 256 ** i, 0) : null);
 
+const ADDRESS = /\((\d+),(\d+)\)/;
+
+/** Everything that is written on one page of an index. */
+export async function readSigns(db: PGlite, index: string, blk: number): Promise<SignPage> {
+  const { level, next } = (await db.query<{ level: number; next: number }>(`SELECT btpo_level::int AS level, btpo_next::int AS next FROM bt_page_stats($1, $2)`, [index, blk])).rows[0];
+  const items = (await db.query<{ ctid: string; data: string | null }>(`SELECT ctid::text, data FROM bt_page_items($1, $2) ORDER BY itemoffset`, [index, blk])).rows;
+  // every page but the last of its level starts with a copy of the first key of its neighbour
+  const high = next ? int4(items.shift()!.data) : null;
+  return { blk, level, high, signs: items.map((i) => { const at = ADDRESS.exec(i.ctid)!; return { from: int4(i.data), blk: Number(at[1]), slot: Number(at[2]) }; }) };
+}
+export const rootOf = async (db: PGlite, index: string) => (await db.query<{ root: number }>(`SELECT root::int FROM bt_metap($1)`, [index])).rows[0].root;
+/** The rule of every B-tree: take the last sign that isn't bigger than the key. */
+export const follow = (signs: Sign[], key: number) => signs.findLastIndex((s) => s.from === null || s.from <= key);
+
+async function levelsOf(db: PGlite, index: string, table: string): Promise<Levels> {
+  const { n } = (await db.query<{ n: number }>(`SELECT (pg_relation_size($1::regclass) / 8192)::int AS n`, [index])).rows[0];
+  const pages = (await db.query<{ c: number }>(`SELECT count(*)::int AS c FROM generate_series(1, $2::int) p, bt_page_stats($1, p) s GROUP BY btpo_level ORDER BY btpo_level DESC`, [index, n - 1])).rows.map((r) => r.c);
+  const { rows } = (await db.query<{ rows: number }>(`SELECT count(*)::int AS rows FROM ${table}`)).rows[0];
+  return { pages, rows };
+}
+
 /** Walk a real B-tree the way Postgres does: at every level, the last entry that isn't bigger than the key. */
 export async function descend(db: PGlite, index: string, table: string, key: number): Promise<TreePath> {
   const one = async <T,>(sql: string, args: unknown[] = []) => (await db.query<T>(sql, args)).rows[0];
-  const { root } = await one<{ root: number }>(`SELECT root::int FROM bt_metap($1)`, [index]);
   const { n } = await one<{ n: number }>(`SELECT (pg_relation_size($1::regclass) / 8192)::int AS n`, [index]);
   const { heap, top } = await one<{ heap: number; top: number }>(`SELECT (pg_relation_size($1::regclass) / 8192)::int AS heap, (SELECT max(id) FROM ${table})::int AS top`, [table]);
   const counts = new Map((await db.query<{ level: number; c: number }>(`SELECT s.btpo_level::int AS level, count(*)::int AS c FROM generate_series(1, $2::int) p, bt_page_stats($1, p) s GROUP BY 1`, [index, n - 1])).rows.map((r) => [r.level, r.c]));
 
   const steps: TreeStep[] = [];
-  let blk = root;
+  let blk = await rootOf(db, index);
   for (;;) {
-    const { level, next } = await one<{ level: number; next: number }>(`SELECT btpo_level::int AS level, btpo_next::int AS next FROM bt_page_stats($1, $2)`, [index, blk]);
-    const items = (await db.query<{ ctid: string; data: string | null }>(`SELECT ctid::text, data FROM bt_page_items($1, $2) ORDER BY itemoffset`, [index, blk])).rows;
-    // every page but the last of its level starts with a copy of the first key of its neighbour
-    const high = next ? int4(items.shift()!.data) : null;
-    const keys = items.map((i) => ({ key: int4(i.data), ctid: i.ctid }));
-    steps.push({ blk, level, pages: counts.get(level) ?? 1, low: keys[level ? 1 : 0]?.key ?? null, high, entries: keys.length });
-    const pick = keys.findLast((k) => k.key === null || k.key <= key);
-    const at = /\((\d+),(\d+)\)/.exec(pick?.ctid ?? "");
-    if (level === 0) return { key, steps, top, heap: pick?.key === key && at ? { blk: Number(at[1]), slot: Number(at[2]), pages: heap } : null };
-    blk = Number(at![1]);
+    const { level, signs, high } = await readSigns(db, index, blk);
+    steps.push({ blk, level, pages: counts.get(level) ?? 1, low: signs[level ? 1 : 0]?.from ?? null, high, entries: signs.length });
+    const pick = signs[follow(signs, key)];
+    if (level === 0) return { key, steps, top, heap: pick?.from === key ? { blk: pick.blk, slot: pick.slot, pages: heap } : null };
+    blk = pick.blk;
   }
 }
 
@@ -59,7 +80,10 @@ async function runPlain(db: PGlite, sqlIn: string): Promise<RunResult> {
   let last: { rows: Record<string, unknown>[]; fields: { name: string }[]; affectedRows?: number } | undefined;
   const t0 = performance.now();
   try {
-    last = (await db.exec(sql)).at(-1) as typeof last;
+    // one by one, like psql: sent together, they'd be one transaction, and VACUUM refuses to run in one
+    const split = statements(sql);
+    const parts = sql.includes("$$") || split.some((x) => x.split("'").length % 2 === 0) ? [sql] : split;
+    for (const part of parts) last = (await db.exec(part)).at(-1) as typeof last;
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
@@ -90,16 +114,19 @@ export async function runAndLook(db: PGlite, sql: string, view: string): Promise
     const asks = /^(select|with|table|values)\b/i.test(all.at(-1) ?? "");
     if (!asks) return { result: await runPlain(db, sql), extra: {} };
     const result = await runPlain(db, [...all.slice(0, -1), `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) ${all.at(-1)}`].join(";\n"));
+    // an experiment like “SET enable_seqscan = off” is over when its query is done
+    if (all.length > 1) await db.exec("RESET ALL");
     const json = result.rows?.[0]?.["QUERY PLAN"];
     const plan = (typeof json === "string" ? JSON.parse(json) : json) as { Plan: PlanNode }[] | undefined;
     return { result: { ...result, sql }, extra: { plan: plan?.[0].Plan } };
   }
-  const result = await (["table", "tree", "size"].includes(view) ? runPlain : runOn)(db, sql);
+  const result = await (["table", "tree", "size", "levels", "explain"].includes(view) ? runPlain : runOn)(db, sql);
   if (!result.ok) return { result, extra: {} };
   if (view === "tree") {
     const key = /\bid\s*=\s*(\d+)/i.exec(sql);
     return { result, extra: key ? { tree: await descend(db, "people_pkey", "people", Number(key[1])) } : {} };
   }
+  if (view === "levels") return { result, extra: { levels: await levelsOf(db, "people_pkey", "people") } };
   if (view === "size") {
     // VACUUM FULL leaves the old counter behind; count again so the bar doesn't lie
     if (/vacuum\s*(full|\([^)]*full)/i.test(sql)) await db.query(`ANALYZE people`);

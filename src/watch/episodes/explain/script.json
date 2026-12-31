@@ -1,0 +1,249 @@
+{
+ "nav": [
+  "LOOK",
+  "SCAN",
+  "NUMBERS",
+  "REAL",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "The way, before you go",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You ask your phone for the way. And it shows you the route, before you go."
+    ],
+    [
+     "o2",
+     "First, you walk. Then, you take the train. And this is how long it will take."
+    ],
+    [
+     "o3",
+     "Postgres can do that, too. For every query.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "The word is explain. It shows you the plan. A plan is the list of steps, that Postgres will take."
+    ],
+    [
+     "i2",
+     "But the answer looks scary. So let's read it together. One word at a time."
+    ]
+   ]
+  },
+  {
+   "id": "look",
+   "title": "Only four things",
+   "nav": "LOOK",
+   "lines": [
+    [
+     "a1",
+     "This is a real answer. Don't read it yet. Just look at it."
+    ],
+    [
+     "a2",
+     "It looks like a lot. But there are only four things in it."
+    ],
+    [
+     "a3",
+     "What it does."
+    ],
+    [
+     "a4",
+     "What it costs."
+    ],
+    [
+     "a5",
+     "How many rows it expects."
+    ],
+    [
+     "a6",
+     "And how wide a row is."
+    ],
+    [
+     "a7",
+     "Let's take them one by one."
+    ]
+   ]
+  },
+  {
+   "id": "scan",
+   "title": "Seq scan and index scan",
+   "nav": "SCAN",
+   "lines": [
+    [
+     "b1",
+     "Seq scan. To scan, means to read through something. And seq is short for sequential. That means, one after the other."
+    ],
+    [
+     "b2",
+     "So it reads the whole table. From the first page, to the last one."
+    ],
+    [
+     "b3",
+     "The other one is an index scan. That's the tree. Down the signposts, and then straight to the row."
+    ],
+    [
+     "b4",
+     "There are more words. But most of them are one of these two, with a little extra."
+    ],
+    [
+     "b5",
+     "Ask for two plans. One by id, and one by name. And find the word scan."
+    ]
+   ]
+  },
+  {
+   "id": "numbers",
+   "title": "Cost, rows, width",
+   "nav": "NUMBERS",
+   "lines": [
+    [
+     "c1",
+     "Next, the cost. There are two numbers, with two dots in between."
+    ],
+    [
+     "c2",
+     "The first one is the cost, until the first row comes out. The second one is the cost, until everything is done."
+    ],
+    [
+     "c3",
+     "These are not seconds. They are points. Postgres only uses them, to compare two plans."
+    ],
+    [
+     "c4",
+     "Then, rows. That's how many rows it expects. It's a guess."
+    ],
+    [
+     "c5",
+     "And width. That's how many bytes one row has. More or less."
+    ]
+   ]
+  },
+  {
+   "id": "real",
+   "title": "What really happened",
+   "nav": "REAL",
+   "lines": [
+    [
+     "d1",
+     "So far, nothing has happened. It was only a plan."
+    ],
+    [
+     "d2",
+     "Now add the word, analyze. Then Postgres really runs the query. And it writes down what happened."
+    ],
+    [
+     "d3",
+     "Actual, means: this is what really happened. So you can compare it with the guess."
+    ],
+    [
+     "d4",
+     "Loops, is how often this step was repeated."
+    ],
+    [
+     "d5",
+     "And buffers, is how many pages it needed. Hit means, the page was already in memory. Read means, it wasn't."
+    ],
+    [
+     "d6",
+     "Now read a real one. Under every line, you'll find the translation."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Explain a delete",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You write explain analyze, in front of a delete. What happens to the rows?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "They're really gone. Analyze means: do it."
+    ],
+    [
+     "r2",
+     "So open a transaction first. And at the end, say rollback."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 One row, or fifty thousand",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "The plan expects one row. But fifty thousand rows come. Is that a problem?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "It can be. The plan was made for one row. So it may be the wrong plan."
+    ],
+    [
+     "s2",
+     "How that happens, you'll see in the next one."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A seq scan reads everything. An index scan jumps."
+    ],
+    [
+     "m2",
+     "Two. The cost is in points. Not in seconds."
+    ],
+    [
+     "m3",
+     "Three. Rows is a guess. Actual rows, is the truth."
+    ],
+    [
+     "m4",
+     "Four. Analyze really runs the query.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "Now you can read a plan. But how does Postgres find a good one? That's next.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

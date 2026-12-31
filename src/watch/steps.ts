@@ -26,10 +26,16 @@ export const ORDERS = [
   "CREATE TABLE orders (id int PRIMARY KEY, person int NOT NULL, total int NOT NULL) WITH (autovacuum_enabled = false); INSERT INTO orders SELECT g, 1 + (g * 7919::bigint) % 200000, g % 100 FROM generate_series(1, 100000) AS g; CREATE INDEX orders_person_idx ON orders (person);",
   "VACUUM ANALYZE orders;",
 ];
+/** A tree that starts with one page, so the viewer can make it split. */
+export const GROW = [
+  "DROP TABLE IF EXISTS people, orders;",
+  "CREATE TABLE people (id int PRIMARY KEY) WITH (autovacuum_enabled = false); INSERT INTO people SELECT g FROM generate_series(1, 350) AS g;",
+];
 /** Half as many, because this one gets rewritten again and again. */
 export const CROWD = [
   "DROP TABLE IF EXISTS people, orders;",
   "CREATE TABLE people (id int PRIMARY KEY, name text NOT NULL, city int NOT NULL) WITH (autovacuum_enabled = false); INSERT INTO people SELECT g, 'user' || g, g % 50 FROM generate_series(1, 100000) AS g;",
+  "SELECT pg_stat_force_next_flush();",
   "VACUUM ANALYZE people;",
 ];
 

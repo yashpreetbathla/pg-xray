@@ -1,6 +1,11 @@
 import type { RunResult, Snapshot } from "@shared/types";
+import { useEffect, useRef } from "react";
 import { newEntries } from "./page";
+import { tip } from "@/lib/tips";
 import type { Stop } from "./types";
+import { WalkPanel, type WalkState } from "./Walk";
+import { Terms } from "./WordCards";
+import type { Word } from "./words";
 
 type Props = {
   stop: Stop;
@@ -19,6 +24,8 @@ type Props = {
   shown: number;
   onNext: () => void;
   onContinue: () => void;
+  walk: WalkState;
+  onWord: (w: Word) => void;
 };
 
 /** What the statement did, in the words of the film. */
@@ -51,19 +58,31 @@ function findings(stop: Stop, before: Snapshot, r: RunResult): string[] {
   return out;
 }
 
-export function StopPanel({ stop, sql, onSql, guess, onGuess, onRun, busy, ready, problem, before, result, told, shown, onNext, onContinue }: Props) {
+export function StopPanel({ stop, sql, onSql, guess, onGuess, onRun, busy, ready, problem, before, result, told, shown, onNext, onContinue, walk, onWord }: Props) {
+  const hint = problem && tip(problem, sql, stop.setup.some((s) => s.includes("CREATE TABLE people")));
   const steps = stop.duo?.steps;
+  const said = useRef<HTMLDivElement>(null);
+  // the button at the bottom stays in place, so what Postgres said has to come out from behind it
+  const news = told ? `${result?.sql ?? ""}${shown}${guess}${walk.found ? walk.key : ""}` : (problem ?? walk.wrong?.why ?? null);
+  useEffect(() => {
+    if (news !== null) said.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [news]);
   const over = !!steps && shown >= steps.length;
   const asking = !!stop.guess && guess === null && (!steps || shown === (stop.guess.before ?? steps.length - 1));
   const right = stop.guess && guess === stop.guess.right;
-  const answered = steps ? over && told : stop.guess ? guess !== null && (told || !!problem) : told;
+  const answered = stop.walk ? !!walk.found : steps ? over && told : stop.guess ? guess !== null && (told || !!problem) : told;
+  /** what this statement asks for; gone as soon as the viewer changes it */
+  const says = [...(stop.chips ?? []), { sql: stop.sql, says: stop.says }].find((c) => c.says && c.sql === sql)?.says;
   const editable = !!stop.sql && !asking;
   return (
     <div className="ink-panel">
       <h2>{stop.title}</h2>
-      <p className="ink-dim">{stop.ask}</p>
+      <p className="ink-dim"><Terms onWord={onWord}>{stop.ask}</Terms></p>
+
+      {stop.walk ? <WalkPanel walk={walk} /> : null}
 
       {stop.sql && asking ? <pre className="ink-code">{stop.sql}</pre> : null}
+      {stop.sql && asking && says ? <p className="ink-says"><Terms onWord={onWord}>{says}</Terms></p> : null}
 
       {stop.guess && asking ? (
         <div className="ink-options" role="group" aria-label="Your guess">
@@ -92,6 +111,7 @@ export function StopPanel({ stop, sql, onSql, guess, onGuess, onRun, busy, ready
               }
             }}
           />
+          {says ? <p className="ink-says"><Terms onWord={onWord}>{says}</Terms></p> : null}
           <button type="submit" className={`ink-btn ${result ? "" : "ink-main"}`} disabled={busy || !ready || !sql.trim()}>{!ready ? "Postgres is starting…" : busy ? "Running…" : result ? "Run it again" : "Run it"}</button>
         </form>
       ) : null}
@@ -103,11 +123,12 @@ export function StopPanel({ stop, sql, onSql, guess, onGuess, onRun, busy, ready
         </div>
       ) : null}
 
-      <div aria-live="polite" className="ink-said">
+      <div ref={said} aria-live="polite" className="ink-said">
         {problem ? <p className="ink-red">{problem}</p> : null}
-        {stop.guess && guess !== null && (answered || (!!steps && told)) && (!result || result.sql === stop.sql) ? <p><b className={right ? "ink-green" : "ink-orange"}>{right ? "Right. " : "Not quite. "}</b>{stop.guess.why}</p> : null}
+        {hint && !stop.fails ? <p>{hint}</p> : null}
+        {stop.guess && guess !== null && (answered || (!!steps && told)) && (!result || result.sql === stop.sql) ? <p><b className={right ? "ink-green" : "ink-orange"}>{right ? "Right. " : "Not quite. "}</b><Terms onWord={onWord}>{stop.guess.why}</Terms></p> : null}
         {result?.ok && before && told ? findings(stop, before, result).map((f) => <p key={f} className="ink-found">{f}</p>) : null}
-        {stop.after && ((steps && over && told) || (!stop.guess && result?.ok && told && (stop.view !== "page" || result.sql === stop.sql))) ? <p>{stop.after}</p> : null}
+        {stop.after && ((steps && over && told) || (!stop.guess && result?.ok && told && (stop.view !== "page" || result.sql === stop.sql))) ? <p><Terms onWord={onWord}>{stop.after}</Terms></p> : null}
       </div>
 
       <div className="ink-next">

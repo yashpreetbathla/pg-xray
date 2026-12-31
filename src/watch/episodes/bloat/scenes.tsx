@@ -1,6 +1,6 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
-import { NumberedList, Question, Remember, Words } from "../../parts";
+import { NumberedList, Playground, Question, Remember, Words } from "../../parts";
 import { n } from "../../PlanSketch";
 import type { SceneDraw } from "../../types";
 
@@ -88,5 +88,6 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["You delete 90 percent of a table.", "How much space does the disk get back?"]} answers={[{ at: c("a1"), head: "Probably almost nothing", sub: "what's left is spread over all the pages" }, { at: c("a2"), head: "It's free for new rows", sub: "in the same table" }, { at: c("a3"), head: "To get it back, rebuild", sub: "VACUUM FULL, or a tool like pg_repack" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Autovacuum makes your disk busy.", "Should you turn it off?"]} answers={[{ at: c("c1"), head: "No", sub: "the dirty dishes are still there" }, { at: c("c2"), head: "Let it run more often", sub: "less to do each time" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["UPDATE people SET city = 0;", "pg_stat_user_tables", "VACUUM people;"]} />,
   remember: ({ c }) => <Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "VACUUM frees space, the file stays" }, { at: "m2", text: "20 percent is late for a big table" }, { at: "m3", text: "One old transaction blocks the cleaning" }, { at: "m4", text: "Clean often, and a little" }]} />,
 };

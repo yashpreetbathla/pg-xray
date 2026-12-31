@@ -1,0 +1,237 @@
+{
+ "nav": [
+  "STORE",
+  "BYTES",
+  "FILE",
+  "SERVER",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Two places",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "Your computer has two places, where it can keep things."
+    ],
+    [
+     "o2",
+     "One of them is fast. But it forgets everything, when the power goes off."
+    ],
+    [
+     "o3",
+     "The other one is slower. But it remembers.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "These two places explain almost everything, that a database does."
+    ],
+    [
+     "i2",
+     "In this first film, you'll learn the words that we need later. Slowly, and one at a time."
+    ]
+   ]
+  },
+  {
+   "id": "memory",
+   "title": "Memory and disk",
+   "nav": "STORE",
+   "lines": [
+    [
+     "a1",
+     "The fast place is called memory. Think of your desk. Whatever lies on it, you can grab at once."
+    ],
+    [
+     "a2",
+     "But a desk is small. And in the evening, somebody clears it."
+    ],
+    [
+     "a3",
+     "The other place is the disk. Think of a big shelf. There's room for a lot. And tomorrow, it's all still there."
+    ],
+    [
+     "a4",
+     "But you have to get up, and walk. So it takes longer."
+    ],
+    [
+     "a5",
+     "Remember these two. Memory is fast, and forgets. The disk is slower, and remembers."
+    ]
+   ]
+  },
+  {
+   "id": "bytes",
+   "title": "Letters and bytes",
+   "nav": "BYTES",
+   "lines": [
+    [
+     "b1",
+     "How much is on that shelf? We count it in bytes."
+    ],
+    [
+     "b2",
+     "One byte is about one letter. So the name ada has three letters. That's three bytes."
+    ],
+    [
+     "b3",
+     "A thousand bytes, more or less, are one kilobyte. That's a short email."
+    ],
+    [
+     "b4",
+     "And a thousand kilobytes are one megabyte. That's a thick book."
+    ],
+    [
+     "b5",
+     "Your turn. Ask Postgres, how many bytes a word has."
+    ]
+   ]
+  },
+  {
+   "id": "file",
+   "title": "A file",
+   "nav": "FILE",
+   "lines": [
+    [
+     "f1",
+     "On the disk, everything is kept in files. A photo is a file. A song is a file."
+    ],
+    [
+     "f2",
+     "A file is just a long line of bytes, with a name."
+    ],
+    [
+     "f3",
+     "And Postgres keeps your data in files, too. There's no magic. On a normal computer, you could go and find them."
+    ],
+    [
+     "f4",
+     "So ask for the name of such a file. And ask how big it is."
+    ]
+   ]
+  },
+  {
+   "id": "server",
+   "title": "The server",
+   "nav": "SERVER",
+   "lines": [
+    [
+     "s1",
+     "Postgres itself is a program. It runs all day, and waits for questions."
+    ],
+    [
+     "s2",
+     "A program that waits for questions, is called a server. Like somebody behind a counter."
+    ],
+    [
+     "s3",
+     "On the other side of the counter, there's you. Or your app, or your website. That side is called the client."
+    ],
+    [
+     "s4",
+     "And when you start to talk, you open a connection. It's like a phone call. It stays open, until one of you hangs up."
+    ],
+    [
+     "s5",
+     "A question that you send, is called a query. And Postgres sends back the answer."
+    ],
+    [
+     "s6",
+     "In this course, the server runs inside your own browser. So you can't break anything. Say hello."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 The power goes out",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. You're writing a text. And the power goes out, before you save it. What's gone?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "Everything that was only in memory."
+    ],
+    [
+     "r2",
+     "What you saved before that, is on the disk. So it's still there."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 Only memory?",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Memory is so fast. Why doesn't a database just keep everything there?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "k1",
+     "Because memory forgets. And because it costs a lot more."
+    ],
+    [
+     "k2",
+     "So a database uses both. And most of its clever tricks are about that."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four words to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four words to remember."
+    ],
+    [
+     "m1",
+     "One. Memory. It's fast, but it forgets."
+    ],
+    [
+     "m2",
+     "Two. The disk. It's slower, but it remembers."
+    ],
+    [
+     "m3",
+     "Three. A byte. That's about one letter."
+    ],
+    [
+     "m4",
+     "Four. A server. That's a program, that waits for your questions.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "Next, we look at how Postgres keeps a table. See you there.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

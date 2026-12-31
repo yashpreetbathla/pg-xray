@@ -1,11 +1,11 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
-import { Question, Remember, Words } from "../../parts";
+import { Meaning, Playground, Question, Remember, Words } from "../../parts";
 import { n, PageBars, TreeSketch } from "../../PlanSketch";
-import { pagesOf } from "../../probe";
+import { follow, pagesOf } from "../../probe";
 import type { SceneDraw } from "../../types";
 
-const { tree, plans } = facts;
+const { tree, plans, signs } = facts;
 const leaves = tree.steps.at(-1)!.pages;
 
 const Shelf = ({ x, y, w, at, lit }: { x: number; y: number; w: number; at: number; lit?: number }) => (
@@ -59,29 +59,47 @@ export const scenes: Record<string, SceneDraw> = {
       <Punch at={c("p5", 0.6)}>make a list, of the list</Punch>
     </>
   ),
-  tree: ({ c }) => (
-    <>
-      {[
-        { y: 760, k: 11, name: "leaves", sub: "every id, with its address", at: c("t1", 0.25), color: C.bone },
-        { y: 520, k: 3, name: "signposts", sub: "from here on, go there", at: c("t2"), color: C.blue },
-        { y: 280, k: 1, name: "the root", sub: "every search starts here", at: c("t3", 0.2), color: C.lemon },
-      ].map((l) => (
-        <G key={l.name}>
-          {Array.from({ length: l.k }, (_, i) => {
-            const w = l.k === 11 ? 92 : 190;
-            const x = 130 + ((i + 0.5) * 1260) / l.k - w / 2;
-            return <Box key={i} x={x} y={l.y} w={w} h={96} r={9} at={l.at + i * 0.07} color={l.color} seed={i + l.k} />;
-          })}
-          <Write x={1460} y={l.y + 44} size={42} weight={650} color={l.color} at={l.at + 0.3}>{l.name}</Write>
-          <Write x={1460} y={l.y + 88} size={30} color={C.gray} at={l.at + 0.7}>{l.sub}</Write>
-        </G>
-      ))}
-      {[0, 1, 2].map((i) => <Arrow key={i} from={[760 + (i - 1) * 40, 382]} to={[130 + (i + 0.5) * 420, 512]} color={C.gray} at={c("t3", 0.45) + i * 0.12} head={12} />)}
-      {Array.from({ length: 11 }, (_, i) => <Arrow key={i} from={[130 + (Math.min(2, Math.floor(i / 3.7)) + 0.5) * 420 + ((i % 4) - 1.5) * 26, 622]} to={[130 + ((i + 0.5) * 1260) / 11, 752]} color={C.gray} at={c("t2", 0.35) + i * 0.05} head={10} />)}
-      <Write x={760} y={905} size={32} color={C.gray} anchor="middle" at={c("t1", 0.5)}>1, 2, 3, …  in order, from left to right</Write>
-      <Punch at={c("t4", 0.2)} y={1000}>pick any id</Punch>
-    </>
-  ),
+  tree: ({ c }) => {
+    const [, second] = signs.root.signs;
+    const i = follow(signs.middle.signs, tree.key);
+    const [hit, after] = signs.middle.signs.slice(i, i + 2);
+    const per = tree.steps.at(-1)!.entries;
+    const pages = [`1`, n(1 + per), "…", n(hit.from!), n(after.from!), "…"];
+    const ends = [`to ${n(per)}`, `to ${n(2 * per)}`, "", `to ${n(after.from! - 1)}`, `to ${n(after.from! - 1 + per)}`, "to 200,000"];
+    return (
+      <>
+        {pages.map((p, k) => (
+          <G key={k}>
+            <Box x={110 + k * 222} y={700} w={200} h={130} r={9} at={c("t1", 0.2) + k * 0.22} color={C.bone} seed={k + 1} />
+            <Write x={210 + k * 222} y={756} size={36} anchor="middle" at={c("t1", 0.35) + k * 0.22}>{p}</Write>
+            <Write x={210 + k * 222} y={802} size={30} anchor="middle" color={C.gray} at={c("t1", 0.4) + k * 0.22}>{ends[k] || " "}</Write>
+          </G>
+        ))}
+        <Write x={1480} y={756} size={44} weight={650} at={c("t1", 0.3)}>leaves</Write>
+        <Write x={1480} y={802} size={30} color={C.gray} at={c("t1", 0.6)}>{`${n(leaves)} pages, every id`}</Write>
+
+        {[["from 1", `from ${n(1 + per)}`, "…"], ["…", `from ${n(hit.from!)}`, `from ${n(after.from!)}`]].map((row, k) => (
+          <G key={k}>
+            <Box x={110 + k * 666} y={450} w={644} h={100} at={c("t2", 0.08) + k * 0.3} color={C.blue} seed={k + 7} />
+            {row.map((w, j) => <Write key={j} x={[[210, 450, 680], [820, 1016, 1270]][k][j]} y={512} size={34} anchor="middle" color={C.blue} at={c("t2", 0.16) + k * 0.3 + j * 0.3}>{w}</Write>)}
+            <Write x={(k ? 1420 : 110)} y={436} size={28} anchor={k ? "end" : "start"} color={C.gray} at={c("t2", 0.2) + k * 0.3}>{`page ${k ? second.blk : signs.root.signs[0].blk}`}</Write>
+          </G>
+        ))}
+        {[[210, 210], [450, 432], [1016, 876], [1270, 1098]].map(([x1, x2], k) => <Arrow key={k} from={[x1, 558]} to={[x2, 692]} color={C.gray} head={12} at={c("t2", 0.35) + k * 0.15} />)}
+        <Write x={1480} y={496} size={44} weight={650} color={C.blue} at={c("t2", 0.12)}>signposts</Write>
+        <Write x={1480} y={542} size={30} color={C.gray} at={c("t2", 0.4)}>2 pages</Write>
+
+        <Box x={330} y={200} w={870} h={100} at={c("t3", 0.05)} color={C.lemon} />
+        <Write x={530} y={264} size={36} anchor="middle" color={C.lemon} at={c("t2", 0.99)}>from the start</Write>
+        <Write x={985} y={264} size={36} anchor="middle" color={C.lemon} at={c("t2", 0.99) + 0.2}>{`from ${n(second.from!)}`}</Write>
+        <Arrow from={[530, 308]} to={[430, 440]} color={C.lemon} at={c("t3", 0.55)} />
+        <Arrow from={[985, 308]} to={[1090, 440]} color={C.lemon} at={c("t3", 0.65)} />
+        <Write x={1480} y={246} size={44} weight={650} color={C.lemon} at={c("t3", 0.3)}>the root</Write>
+        <Write x={1480} y={292} size={30} color={C.gray} at={c("t3", 0.7)}>1 page, 2 signs</Write>
+        <Punch at={c("t4", 0.2)} y={960}>pick any id</Punch>
+      </>
+    );
+  },
   jump: ({ c }) => (
     <>
       <G out={c("j2", 0.9)}>
@@ -117,7 +135,8 @@ export const scenes: Record<string, SceneDraw> = {
           <Label x={1140} y={530} w={300} h={110} at={c("g5", 0.34)}>other half</Label>
         </G>
       </G>
-      <Punch at={c("g6", 0.35)} y={860}>every leaf is the same distance away</Punch>
+      <G out={c("g7")}><Punch at={c("g6", 0.35)} y={860}>every leaf is the same distance away</Punch></G>
+      <G at={c("g7")}><Punch at={c("g7", 0.2)} y={860}>add rows, and count the levels</Punch></G>
     </>
   ),
   limits: ({ c }) => (
@@ -139,6 +158,7 @@ export const scenes: Record<string, SceneDraw> = {
         <Write x={540} y={540} size={40} color={C.gray} anchor="middle" at={c("l4", 0.3)}>Ada, Barbara, Ken, …</Write>
         <Label x={1100} y={330} w={560} h={130} at={c("l4", 0.55)} color={C.orange} mono size={36}>lower(name) = 'ada'</Label>
         <Write x={1380} y={540} size={40} color={C.gray} anchor="middle" at={c("l4", 0.75)}>ada, barbara, ken, …</Write>
+        <G at={c("l4b")} out={c("l5", 0.5)}><Meaning y={700} at={c("l4b", 0.1)} word="lower">turns big letters into small ones</Meaning></G>
         <Write x={960} y={415} size={70} color={C.red} anchor="middle" at={c("l5", 0.2)}>≠</Write>
       </G>
       <Punch at={c("l5", 0.55)} y={820}>will it use the index?</Punch>
@@ -146,6 +166,7 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["An index on (last name, first name).", "Does it help to find every Ada?"]} answers={[{ at: c("r1"), head: "Not much", sub: "it's sorted by last name first" }, { at: c("r2"), head: "Postgres 18 can skip", sub: "good if there are only a few last names" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["You ask for half of the table.", "Should Postgres use the index?"]} answers={[{ at: c("s1"), head: "Usually not", sub: "that's 100,000 jumps" }, { at: c("s2"), head: "Read everything once", sub: "from start to end is cheaper" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["bt_metap('people_pkey')", "bt_page_items(…, 412)", "bt_page_items(…, 376)"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m5") - 0.2}><Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "A sorted list, with signposts above it" }, { at: "m2", text: "Every search starts at the root" }, { at: "m3", text: "Three levels are enough for millions" }, { at: "m4", text: "The question has to fit the order" }]} /></G>

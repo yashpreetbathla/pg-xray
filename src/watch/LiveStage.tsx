@@ -7,7 +7,10 @@ import { entriesOf, pageOf } from "./page";
 import { depth, DuoSketch, n, PageBars, PlanSketch, TreeSketch } from "./PlanSketch";
 import { pagesOf, type Extra } from "./probe";
 import { Note } from "./parts";
+import { ExplainSketch } from "./ExplainSketch";
+import { LevelsSketch } from "./LevelsSketch";
 import type { Stop } from "./types";
+import { WalkStage, type WalkState } from "./Walk";
 
 export type Run = { sql: string; bytes: number; copied: boolean; extra: Extra };
 
@@ -36,7 +39,7 @@ const show = (v: unknown) => (v === null ? "null" : typeof v === "object" ? JSON
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** The left side of a live stop: the same drawings as the film, fed by the viewer's own Postgres. */
-export function LiveStage({ stop, before, after, result, runs, answered, narrow, extra, duo }: { extra: Extra; duo: { shown: number }; stop: Stop; before: Snapshot | null; after: Snapshot | null; result: RunResult | null; runs: Run[]; answered: boolean; narrow: boolean }) {
+export function LiveStage({ stop, before, after, result, runs, answered, narrow, extra, duo, walk }: { walk: WalkState; extra: Extra; duo: { shown: number }; stop: Stop; before: Snapshot | null; after: Snapshot | null; result: RunResult | null; runs: Run[]; answered: boolean; narrow: boolean }) {
   // Times are seconds since the last run; with nothing run yet, seconds since the stop opened.
   const from = before ? pageOf(before) : NONE;
   const to = result && after ? pageOf(after) : undefined;
@@ -54,7 +57,7 @@ export function LiveStage({ stop, before, after, result, runs, answered, narrow,
     const widths = fields.map((f, i) => Math.max(measure(f, 34), ...cells.map((r) => measure(r[i], size))) + 46);
     const lefts = widths.map((_, i) => x + 40 + widths.slice(0, i).reduce((a, b) => a + b, 0));
     if (!result) return <Write x={x + w / 2} y={540} size={48} color={C.gray} anchor="middle" at={0.2}>the answer will be here</Write>;
-    if (!fields.length) return <Write x={x + w / 2} y={540} size={48} color={C.gray} anchor="middle" at={0}>{result.ok ? `done: ${result.command?.toLowerCase() ?? ""}` : "no answer this time"}</Write>;
+    if (!fields.length) return <Write x={x + w / 2} y={540} size={48} color={C.gray} anchor="middle" at={0}>{result.ok ? `done: ${result.command?.toLowerCase() ?? ""}` : "Postgres says no"}</Write>;
     return (
       <>
         {fields.map((f, i) => <Write key={f} x={lefts[i]} y={270} size={34} color={C.gray} at={i * 0.08}>{f}</Write>)}
@@ -122,7 +125,20 @@ export function LiveStage({ stop, before, after, result, runs, answered, narrow,
 
   if (stop.view === "tree") {
     if (!extra.tree) return <Write x={x + w / 2} y={540} size={46} color={C.gray} anchor="middle" at={0.2}>{result ? "ask for one id, like id = 42" : "200,000 people. Which one?"}</Write>;
-    return <TreeSketch path={extra.tree} x={x} y={190} w={w - 40} stepAt={(i) => 0.2 + i * 0.8} />;
+    return <TreeSketch path={extra.tree} x={x} y={190} w={w - 40} stepAt={(i) => 0.3 + i * 1.4} />;
+  }
+
+  if (stop.view === "walk") return <WalkStage walk={walk} x={x} y={190} w={w - 20} />;
+
+  if (stop.view === "levels") {
+    if (!extra.levels) return <LevelsSketch levels={{ pages: [1], rows: 350 }} x={x} y={230} w={w - 20} at={0.2} />;
+    return <LevelsSketch levels={extra.levels} x={x} y={230} w={w - 20} at={0.1} />;
+  }
+
+  if (stop.view === "explain") {
+    const text = result?.fields?.[0] === "QUERY PLAN" ? (result.rows ?? []).map((r) => String(r["QUERY PLAN"])) : null;
+    if (!text) return <Write x={x + w / 2} y={540} size={46} color={C.gray} anchor="middle" at={0.2}>{result?.ok ? "put the word EXPLAIN in front" : "the plan will be here"}</Write>;
+    return <ExplainSketch text={text} x={x} y={210} w={w - 20} h={830} at={0.1} />;
   }
 
   if (stop.view === "plan") {

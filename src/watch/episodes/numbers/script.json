@@ -129,6 +129,10 @@
      }
     ],
     [
+     "f2b",
+     "To freeze means: from now on, it stays as it is."
+    ],
+    [
      "f3",
      "From now on, nobody looks at its number. And the circle can turn as often as it wants."
     ],
@@ -207,11 +211,30 @@
      "Then, find what's in the way. An old transaction. Or a forgotten replication slot."
     ],
     [
+     "b2b",
+     "A replication slot is a bookmark. It says: another server has read up to here. More about that, in the next one."
+    ],
+    [
      "b3",
      "And then, run a normal VACUUM. The oldest tables first.",
      {
       "say": "And then, run a normal vacuum. The oldest tables first."
      }
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Look at the numbers of your own Postgres."
+    ],
+    [
+     "z2",
+     "How far has it counted? And at which age does the cleaner come?"
     ]
    ]
   },

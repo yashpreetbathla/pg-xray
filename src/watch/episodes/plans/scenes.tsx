@@ -1,6 +1,6 @@
 import { Arrow, Box, C, Chip, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import { PlanSketch } from "../../PlanSketch";
 import type { SceneDraw } from "../../types";
 
@@ -120,6 +120,7 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["Fast yesterday, slow today.", "Nobody changed the query. Why?"]} answers={[{ at: c("a1"), head: "Maybe there's a new plan", sub: "the same query can be run in many ways" }, { at: c("a2"), head: "The table grew, or the sample is old", sub: "especially after a big import" }, { at: c("a3"), head: "Run ANALYZE", sub: "it only reads a sample, so it's cheap" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Ten rows, and an index.", "Postgres doesn't use it. Is it a bug?"]} answers={[{ at: c("b1"), head: "No: ten rows are one page", sub: "an index would be at least one page more" }, { at: c("b2"), head: "It just reads that page", sub: "nothing is cheaper" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["pg_stats", "ANALYZE people;", "SELECT … AS points"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m5") - 0.2}><Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "You say what, the planner says how" }, { at: "m2", text: "The fewest points win" }, { at: "m3", text: "Points come from a guess, from a sample" }, { at: "m4", text: "Look for the wrong guess" }]} /></G>

@@ -96,3 +96,35 @@ export function Plug({ x, y, at, out }: { x: number; y: number; at: number; out?
     </G>
   );
 }
+
+/** The scene before the last hands-on stop: a few commands, written by hand. */
+export function Playground({ c, commands }: { c: Cue; commands: string[] }) {
+  return (
+    <>
+      <Title at={c.start + 0.2} y={210}>Your turn</Title>
+      <Box x={330} y={300} w={1260} h={130 + commands.length * 96} r={20} at={c.start + 0.5} color={C.gray} />
+      {[0, 1, 2].map((i) => <Stroke key={i} d={`M ${372 + i * 36} 340 A 8 8 0 1 1 ${371 + i * 36} 340`} color={C.gray} at={c.start + 0.8 + i * 0.1} dur={0.2} />)}
+      {commands.map((cmd, i) => (
+        <G key={cmd}>
+          <Write x={390} y={438 + i * 96} size={40} mono color={C.lemon} at={c("z1", 0.15) + i * 0.95}>{">"}</Write>
+          <Write x={440} y={438 + i * 96} size={40} mono at={c("z1", 0.15) + 0.1 + i * 0.95} dur={0.8}>{cmd}</Write>
+        </G>
+      ))}
+      <Write x={960} y={950} size={50} weight={650} color={C.lemon} anchor="middle" at={c("z2", 0.4)}>take your time</Write>
+    </>
+  );
+}
+
+/** A new word and what it means, next to the drawing it belongs to. */
+export function Meaning({ x = 960, y, at, word, children }: { x?: number; y: number; at: number; word: string; children: string }) {
+  const gap = 22;
+  const a = measure(word, 44, 650);
+  const b = measure(children, 40);
+  const left = x - (a + gap + b) / 2;
+  return (
+    <>
+      <Write x={left} y={y} size={44} weight={650} color={C.lemon} at={at}>{word}</Write>
+      <Write x={left + a + gap} y={y} size={40} color={C.bone} at={at + 0.4}>{children}</Write>
+    </>
+  );
+}

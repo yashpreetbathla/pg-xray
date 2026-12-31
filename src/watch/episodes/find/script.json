@@ -85,21 +85,18 @@
    "lines": [
     [
      "t1",
-     "This is the trick. At the bottom, there are the leaves. Every id, in order, with the address of its row.",
-     {
-      "say": "This is the trick. At the bottom, there are the leaves. Every I D, in order, with the address of its row."
-     }
+     "You know this tree already. At the bottom, there are the leaves. Every id, in order, with the address of its row."
     ],
     [
      "t2",
-     "Above them, there are a few pages with signposts. From this id on, go to that page.",
+     "Above them, there are the pages with signposts. A signpost is a number, and a page to go to. For example: from 104,311 on, go to page 411.",
      {
-      "say": "Above them, there are a few pages with signposts. From this I D on, go to that page."
+      "say": "Above them, there are the pages with signposts. A signpost is a number, and a page to go to. For example. From one hundred four thousand, three hundred and eleven on, go to page four hundred and eleven."
      }
     ],
     [
      "t3",
-     "And above those, there's one single page. The root. Every search starts there."
+     "And above those, there's one single page. The root. Every search starts there. In this tree, the root has only two signs."
     ],
     [
      "t4",
@@ -118,6 +115,10 @@
     [
      "j1",
      "Count the pages. Root. Middle. Leaf. And then, the row itself."
+    ],
+    [
+     "j1b",
+     "Postgres did the same as you did. It read the signs, and it took the last one that wasn't too big."
     ],
     [
      "j2",
@@ -143,7 +144,7 @@
    "lines": [
     [
      "g1",
-     "And what happens when the table grows? This is the beautiful part."
+     "And what happens when the table grows? Do you need many more steps? No. This is the beautiful part."
     ],
     [
      "g2",
@@ -152,6 +153,10 @@
     [
      "g3",
      "So one more level, means hundreds of times more rows."
+    ],
+    [
+     "g3b",
+     "You remember: a level is one floor of the tree."
     ],
     [
      "g4",
@@ -164,6 +169,10 @@
     [
      "g6",
      "So the tree grows at the top. And every leaf is always the same distance away."
+    ],
+    [
+     "g7",
+     "Try it. Add more and more rows. And count the levels."
     ]
    ]
   },
@@ -189,6 +198,10 @@
      "The same thing happens here. We build an index on the name. But the query asks for the name in small letters."
     ],
     [
+     "l4b",
+     "The word lower, turns big letters into small ones. A big A, becomes a small a."
+    ],
+    [
      "l5",
      "For Postgres, that's a different value. Will it use the index?"
     ]
@@ -212,9 +225,9 @@
     ],
     [
      "r2",
-     "Since version 18, Postgres can sometimes skip from one last name to the next. That helps, if there are only a few of them.",
+     "Since version 18, Postgres can sometimes skip from one last name to the next. It's called a skip scan. That helps, if there are only a few last names.",
      {
-      "say": "Since version eighteen, Postgres can sometimes skip from one last name to the next. That helps, if there are only a few of them."
+      "say": "Since version eighteen, Postgres can sometimes skip from one last name to the next. It's called a skip scan. That helps, if there are only a few last names."
      }
     ]
    ]
@@ -238,6 +251,21 @@
     [
      "s2",
      "Reading everything once, from start to end, is cheaper."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Look inside the real index."
+    ],
+    [
+     "z2",
+     "There's a command for the root. One for its signposts. And one for a leaf."
     ]
    ]
   },

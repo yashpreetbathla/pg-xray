@@ -16,13 +16,15 @@ const H = 1080;
 const dir = new URL(`../src/watch/episodes/${id}/`, import.meta.url);
 const { scenes } = JSON.parse(readFileSync(new URL("timings.json", dir), "utf8"));
 const stopsFile = readFileSync(new URL("../src/watch/stops.ts", import.meta.url), "utf8");
-const block = new RegExp(`${{ locks: "lock", snapshots: "snapshot", plans: "plan", joins: "join", numbers: "number", copies: "copy" }[id] ?? id}Stops: Record<string, Stop> = \\{([\\s\\S]*?)\\n\\};`).exec(stopsFile)[1];
+const block = new RegExp(`${{ signs: "sign", locks: "lock", snapshots: "snapshot", plans: "plan", joins: "join", numbers: "number", copies: "copy" }[id] ?? id}Stops: Record<string, Stop> = \\{([\\s\\S]*?)\\n\\};`).exec(stopsFile)[1];
 const stops = new Set([...block.matchAll(/^  (\w+): \{$/gm)].map((m) => m[1]));
 const tmp = `${out}.parts`;
 mkdirSync(tmp, { recursive: true });
 
 /** What the viewer in the recording does at each stop: button text, then seconds to look. Other stops: guess, run, next, until done. */
 const VISIT = {
+  "signs/root": [["from the start", 3.6], ["from 104,311", 3], ["from 137,251", 3.6], ["from 136,885", 3], ["137,042", 5], ["Keep watching", 0]],
+  "signs/split": [["Run it", 4.6], ["100,000 more", 3.6], ["100,000 more", 5], ["Keep watching", 0]],
   "table/ask": [["Run it", 3.6], ["more than 25 points", 3.2], ["Keep watching", 0]],
   "table/page": [["Into a new slot 6", 5.4], ["Keep watching", 0]],
   "table/address": [["Run it", 3.4], ["who lives at (0,5)?", 3], ["Keep watching", 0]],
@@ -94,7 +96,8 @@ async function capture(browser, job) {
     await page.evaluate(([a, b, on]) => { const c = document.getElementById("__cursor"); c.style.display = on ? "block" : "none"; c.style.transform = `translate(${a}px,${b}px)`; }, [x, y, show]);
   };
   const find = (text) => page.evaluate((t) => {
-    const hit = [...document.querySelectorAll(".ink-panel button, a.ink-step")].find((b) => (b.querySelector("h3") ?? b).textContent.trim() === t && !b.disabled);
+    const hit = [...document.querySelectorAll(".ink-panel button, a.ink-step")].find((b) => (b.querySelector("h3") ?? b).textContent.trim() === t && !b.disabled)
+      ?? [...document.querySelectorAll(".ink-sign")].find((g) => g.getAttribute("aria-label").startsWith(t));
     if (!hit) return null;
     hit.scrollIntoView({ block: "nearest" });
     const r = hit.getBoundingClientRect();

@@ -1,0 +1,221 @@
+{
+ "nav": [
+  "COLUMN",
+  "KEY",
+  "ASK",
+  "LIST",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Two people called Ada",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "There are two people called Ada in one class."
+    ],
+    [
+     "o2",
+     "The teacher says: Ada, come here, please."
+    ],
+    [
+     "o3",
+     "And both of them stand up.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "A name is not enough, to point at one person. So every row in a table gets a number of its own."
+    ],
+    [
+     "i2",
+     "That number is called an id. And you'll see, what happens if you try to use the same one twice."
+    ]
+   ]
+  },
+  {
+   "id": "column",
+   "title": "Rows, columns, values",
+   "nav": "COLUMN",
+   "lines": [
+    [
+     "a1",
+     "Let's look at our table again. From left to right, that's a row. One row is one person."
+    ],
+    [
+     "a2",
+     "From top to bottom, that's a column. There's a column for the id. One for the name, one for the email, and one for the score."
+    ],
+    [
+     "a3",
+     "And where a row and a column meet, there's a value. The score of ada is ten."
+    ]
+   ]
+  },
+  {
+   "id": "key",
+   "title": "The primary key",
+   "nav": "KEY",
+   "lines": [
+    [
+     "k1",
+     "The first column is special. Every row has an id. And no two rows have the same one."
+    ],
+    [
+     "k2",
+     "A column like that is called the primary key. It's the one that you use, to point at exactly one row."
+    ],
+    [
+     "k3",
+     "And Postgres guards it. A rule that nobody can break, is called a constraint."
+    ],
+    [
+     "k4",
+     "Let's try to break it anyway. Add somebody new, with the id one. But ada already has that number. What will Postgres do?"
+    ]
+   ]
+  },
+  {
+   "id": "where",
+   "title": "The word WHERE",
+   "nav": "ASK",
+   "lines": [
+    [
+     "w1",
+     "Now you can ask for exactly one person. With the word, where."
+    ],
+    [
+     "w2",
+     "This says: give me everything from users, where the id is three."
+    ],
+    [
+     "w3",
+     "What comes after the word where, is called a condition. Only the rows that fit, come back."
+    ],
+    [
+     "w4",
+     "You can ask for a number. Or a name. Or for everybody with more than twenty points. Try a few."
+    ]
+   ]
+  },
+  {
+   "id": "list",
+   "title": "The list next to the table",
+   "nav": "LIST",
+   "lines": [
+    [
+     "x1",
+     "One more thing. How did Postgres know so quickly, that the number one was already taken?"
+    ],
+    [
+     "x2",
+     "It didn't read the whole table. Next to the table, it keeps a sorted list of all the ids."
+    ],
+    [
+     "x3",
+     "A sorted list, that tells you where to look, is called an index. Like the pages at the back of a book."
+    ],
+    [
+     "x4",
+     "Every primary key gets an index. You don't even have to ask for it."
+    ],
+    [
+     "x5",
+     "So let's look, which indexes our table has."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 An email as the key",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. No two people have the same email. So is the email a good primary key?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "It would work. But people change their email. And then you have to change it everywhere."
+    ],
+    [
+     "r2",
+     "A number that means nothing, never has to change."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 The same name twice",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Can two rows have the same name?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "Yes. The name is not the key. So nobody checks it."
+    ],
+    [
+     "s2",
+     "Unless you make a rule for it. That rule is called unique."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A row goes across. A column goes down."
+    ],
+    [
+     "m2",
+     "Two. The primary key is the number, that only one row has."
+    ],
+    [
+     "m3",
+     "Three. Where, picks the rows that you want."
+    ],
+    [
+     "m4",
+     "Four. Every primary key comes with an index.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "In the next one, we open such an index. It's full of signposts. And you'll find out, what that means.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

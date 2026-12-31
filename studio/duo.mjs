@@ -76,15 +76,19 @@ const plus = "UPDATE users SET score = score + 1 WHERE id = 1;";
 // The container is new, so nothing here can touch another database.
 const read = "SELECT score FROM users WHERE id = 1;";
 try {
-  sh("run", "-d", "--rm", "--name", NAME, "-e", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:16", "-c", "wal_level=logical", "-c", "autovacuum=off");
+  sh("run", "-d", "--rm", "--name", NAME, "-e", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:16", "-c", "wal_level=logical");
   for (let i = 0; i < 100; i++) {
     try { sh("exec", "-u", "postgres", NAME, "psql", "-h", "127.0.0.1", "-c", "select 1"); break; } catch { await sleep(200); }
   }
+  // not as a start option: those can't be changed later, and the last recording needs autovacuum on
+  sh("exec", "-u", "postgres", NAME, "psql", "-h", "127.0.0.1", "-c", "alter system set autovacuum = off", "-c", "select pg_reload_conf()");
   const duo = {};
   duo.wait = await play([["a", "BEGIN;"], ["a", plus], ["b", plus], ["a", "COMMIT;", { frees: true }], ["b", read]]);
   duo.deadlock = await play([["a", "BEGIN;"], ["b", "BEGIN;"], ["a", plus], ["b", plus.replace("id = 1", "id = 2")], ["a", plus.replace("id = 1", "id = 2"), { patience: 200 }], ["b", plus, { settles: true, patience: 200 }]]);
   duo.committed = await play([["a", "BEGIN;"], ["a", read], ["b", plus], ["a", read], ["a", "COMMIT;"]]);
   duo.repeatable = await play([["a", "BEGIN ISOLATION LEVEL REPEATABLE READ;"], ["a", read], ["b", plus], ["a", read], ["a", plus], ["a", "ROLLBACK;"], ["a", read]]);
+  const who = "SELECT pg_backend_pid() AS my_worker;";
+  duo.call = await play([["a", who], ["b", who], ["a", who]]);
   const removable = (s) => /tuples: .*/.exec(s)?.[0] ?? s;
   duo.oldquery = await play([
     ["a", "BEGIN ISOLATION LEVEL REPEATABLE READ;"], ["a", "SELECT count(*) FROM users;"], ["b", "UPDATE users SET score = score + 1;"],
@@ -99,6 +103,10 @@ try {
     ["a", add], ["a", plus],
     ["b", "SELECT data FROM pg_logical_slot_get_changes(…);", { real: "SELECT data FROM pg_logical_slot_get_changes('notes', NULL, NULL) WHERE data ~ 'linus|UPDATE' AND data !~ 'ada@.*score.integer.:10';", pick: (s) => s }],
   ]);
+  // last, because autovacuum has to stay off while the others are recorded
+  sh("exec", "-u", "postgres", NAME, "psql", "-c", "alter system set autovacuum = on", "-c", "select pg_reload_conf()");
+  await sleep(1500);
+  duo.team = await play([["b", "SELECT 'just waiting' AS hello;"], ["a", "SELECT pid, backend_type FROM pg_stat_activity;", { real: "SELECT pid || '  ' || backend_type FROM pg_stat_activity WHERE backend_type NOT IN ('walsender') ORDER BY backend_type = 'client backend' DESC, backend_type, pid;" }]]);
   writeFileSync(new URL("../src/watch/duo.json", import.meta.url), `${JSON.stringify(duo, null, 1)}\n`);
   for (const [k, v] of Object.entries(duo)) console.log(`\n# ${k}\n${v.map((s) => `${s.who}  ${s.sql.slice(0, 70)}  → ${s.state} ${s.out.replace(/\n/g, " ⏎ ").slice(0, 200)}${s.late ? `  … then (after ${s.late.after}) ${s.late.state} ${s.late.out}` : ""}`).join("\n")}`);
 } finally {

@@ -1,5 +1,5 @@
 import { Arrow, Box, C, Chip, G, Label, Punch, Stroke, Title, Write } from "../../ink";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const Cell = ({ x, y, at, children, color = C.bone, w = 150 }: { x: number; y: number; at: number; children: string; color?: string; w?: number }) => <Label x={x} y={y} w={w} h={70} size={36} at={at} color={color}>{children}</Label>;
@@ -113,5 +113,6 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["Postgres expects 5 rows.", "But 100,000 come. What happens?"]} answers={[{ at: c("a1"), head: "The loop runs 100,000 times", sub: "it was chosen for five" }, { at: c("a2"), head: "A very common slow query", sub: "look for “guess 5, real 100,000”" }, { at: c("a3"), head: "Wrong guess, wrong way", sub: "fix the guess, and the plan fixes itself" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["There's no index on the orders.", "Which join is still a good one?"]} answers={[{ at: c("b1"), head: "The hash join", sub: "it reads both tables once" }, { at: c("b2"), head: "Not the loop", sub: "it would read all orders for every person" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["LEFT JOIN orders …", "hashint4(id) % 8", "GROUP BY p.city"]} />,
   remember: ({ c }) => <Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "Loop: a few rows, and an index" }, { at: "m2", text: "Hash: a lot of rows" }, { at: "m3", text: "Merge: two sorted lists" }, { at: "m4", text: "Too little memory: parts on the disk" }]} />,
 };

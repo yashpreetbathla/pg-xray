@@ -1,5 +1,5 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const Camera = ({ x, y, at, s = 1, color = C.lemon }: { x: number; y: number; at: number; s?: number; color?: string }) => (
@@ -127,5 +127,6 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["Can you see a change that", "isn't committed yet?"]} answers={[{ at: c("a1"), head: "Not in Postgres", sub: "not in any mode" }, { at: c("a2"), head: "“Read uncommitted” exists", sub: "but it behaves like read committed" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Your program reads the score, adds one,", "and writes it back. What can go wrong?"]} answers={[{ at: c("b1"), head: "One point gets lost", sub: "both read 10, and both write 11" }, { at: c("b2"), head: "Let the database add", sub: "SET score = score + 1" }, { at: c("b3"), head: "Or lock the row first", sub: "SELECT … FOR UPDATE" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["pg_current_snapshot()", "REPEATABLE READ", "SERIALIZABLE"]} />,
   remember: ({ c }) => <Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "A query looks at a photo" }, { at: "m2", text: "Read committed: a photo per query" }, { at: "m3", text: "Repeatable read: one photo for all" }, { at: "m4", text: "A conflict? Start again" }]} />,
 };

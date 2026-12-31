@@ -65,6 +65,10 @@
      }
     ],
     [
+     "a1b",
+     "Every sentence that you send, is called a query."
+    ],
+    [
      "a2",
      "This one says: give me everything, from users.",
      {
@@ -95,8 +99,16 @@
      "On the disk, there is just a file. A long line of bytes."
     ],
     [
+     "n2b",
+     "You remember: one byte is about one letter."
+    ],
+    [
      "n3",
      "And Postgres cuts that file into pieces. Every piece has the same size. Eight kilobytes."
+    ],
+    [
+     "n3b",
+     "That's about eight thousand letters. A few sheets of paper, full of text."
     ],
     [
      "n4",
@@ -134,6 +146,10 @@
     [
      "p3",
      "And at the top of the page, there's a short list of slots."
+    ],
+    [
+     "p3b",
+     "A slot is just a small box with a number. It says, where on this page the row begins."
     ],
     [
      "p4",
@@ -263,6 +279,21 @@
    ]
   },
   {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Here are a few more commands."
+    ],
+    [
+     "z2",
+     "Run them, change them, break them. Nothing bad can happen."
+    ]
+   ]
+  },
+  {
    "id": "remember",
    "title": "Four things to remember",
    "nav": "PRACTISE",
@@ -292,9 +323,9 @@
     ],
     [
      "m5",
-     "Next, we open that index. And you'll find one person in two hundred thousand, with only a few jumps. See you there.",
+     "Next, a small question with a big answer. What if two people have the same name?",
      {
-      "pause": 1.2
+      "pause": 1.4
      }
     ]
    ]

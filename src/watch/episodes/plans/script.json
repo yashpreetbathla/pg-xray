@@ -123,11 +123,15 @@
     ],
     [
      "g2",
-     "So Postgres takes a sample, from time to time. Usually, thirty thousand rows."
+     "So Postgres takes a sample, from time to time. That's a small part of the rows, to guess the rest. Usually, thirty thousand rows."
     ],
     [
      "g3",
      "It writes down what's typical. How many different values are there? And which ones are common?"
+    ],
+    [
+     "g3b",
+     "These notes are called statistics."
     ],
     [
      "g4",
@@ -198,14 +202,11 @@
     ],
     [
      "a2",
-     "The table has grown. Or the statistics are old, after a big import."
+     "The table has grown. Or the statistics are old, because somebody has loaded a lot of new rows."
     ],
     [
      "a3",
-     "So run ANALYZE after a big import. It's cheap.",
-     {
-      "say": "So run analyze after a big import. It's cheap."
-     }
+     "So run ANALYZE after that. It takes a new sample. And it's cheap."
     ]
    ]
   },
@@ -228,6 +229,21 @@
     [
      "b2",
      "It just reads that page. There's nothing cheaper than that."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Look at the notes of the planner."
+    ],
+    [
+     "z2",
+     "What does it think about your columns? And what does one point stand for?"
     ]
    ]
   },

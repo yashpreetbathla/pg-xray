@@ -1,0 +1,299 @@
+{
+ "nav": [
+  "LEAF",
+  "SIGN",
+  "USE IT",
+  "ROOT",
+  "SPLIT",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "Where the path splits",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "You're walking in the mountains. And suddenly, the path splits in two."
+    ],
+    [
+     "o2",
+     "There's a wooden sign. To the lake, go left. To the village, go right."
+    ],
+    [
+     "o3",
+     "You can't see the lake yet. But you know which way to go.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "That's a signpost. It isn't the thing that you're looking for. It only tells you, where to go next."
+    ],
+    [
+     "i2",
+     "An index in Postgres is full of them. So let's build a small one together. Step by step."
+    ]
+   ]
+  },
+  {
+   "id": "leaf",
+   "title": "The leaves",
+   "nav": "LEAF",
+   "lines": [
+    [
+     "a1",
+     "Here are nine numbers. They are the ids of nine people."
+    ],
+    [
+     "a2",
+     "Rule number one. They are always sorted. From small, to big."
+    ],
+    [
+     "a3",
+     "Under every number, we write an address. The page, and the slot, where this row lives in the table."
+    ],
+    [
+     "a4",
+     "A number together with its address, is called an entry. And the number that we sort by, is called the key."
+    ],
+    [
+     "a5",
+     "But a page is only so big. So we can't put all of them on one page. Here, we need three."
+    ],
+    [
+     "a6",
+     "These pages are called leaves. A leaf is nothing special. It's a page, with one piece of the sorted list."
+    ]
+   ]
+  },
+  {
+   "id": "sign",
+   "title": "The signpost",
+   "nav": "SIGN",
+   "lines": [
+    [
+     "b1",
+     "Now, find number six. Which leaf is it on?"
+    ],
+    [
+     "b2",
+     "With three leaves, you could just look at all of them. But with a thousand leaves, that takes far too long."
+    ],
+    [
+     "b3",
+     "So we put one more page on top. And we write three short lines on it."
+    ],
+    [
+     "b4",
+     "From one on, go to the first leaf."
+    ],
+    [
+     "b5",
+     "From four on, go to the second leaf."
+    ],
+    [
+     "b6",
+     "From seven on, go to the third leaf."
+    ],
+    [
+     "b7",
+     "That's all. Each of these lines is a signpost. It's a number, and a page to go to.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "use",
+   "title": "How to read the signs",
+   "nav": "USE IT",
+   "lines": [
+    [
+     "c1",
+     "Let's use it. We want number six. And we read the signs from left to right."
+    ],
+    [
+     "c2",
+     "From one on. Six is bigger than one. Good. Let's read the next one."
+    ],
+    [
+     "c3",
+     "From four on. Six is bigger than four, too. Still good."
+    ],
+    [
+     "c4",
+     "From seven on. But six is smaller than seven. So that's too far."
+    ],
+    [
+     "c5",
+     "So we go back to the last sign that was good. That's four. And it sends us to the second leaf."
+    ],
+    [
+     "c6",
+     "And there it is. Number six. And under it, the address of the row.",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "root",
+   "title": "Root and levels",
+   "nav": "ROOT",
+   "lines": [
+    [
+     "e1",
+     "The page at the very top is called the root. Every search starts there."
+    ],
+    [
+     "e2",
+     "It's a funny tree. The root is at the top. And the leaves are at the bottom."
+    ],
+    [
+     "e3",
+     "And what if there are too many leaves, for one page of signs? Then we need several pages of signs. And one page above them, with signs that lead to those."
+    ],
+    [
+     "e4",
+     "Every floor in this house is called a level. Here, there are three."
+    ],
+    [
+     "e5",
+     "And all of it together, the root, the signs, and the leaves, is called a B-tree."
+    ],
+    [
+     "e6",
+     "Now it's your turn. This time, it's a real one, with two hundred thousand ids. Read the signs, and choose where to go."
+    ],
+    [
+     "e7",
+     "Remember the rule. Take the last sign, that is not bigger than your number."
+    ]
+   ]
+  },
+  {
+   "id": "split",
+   "title": "A page is full",
+   "nav": "SPLIT",
+   "lines": [
+    [
+     "h1",
+     "One last word. A leaf is full. And then, a new number arrives. Where does it go?"
+    ],
+    [
+     "h2",
+     "Postgres takes a new, empty page. And about half of the entries move over."
+    ],
+    [
+     "h3",
+     "And on the page above, there's a new signpost for it."
+    ],
+    [
+     "h4",
+     "This is called a split. One full page turns into two, that have room again."
+    ],
+    [
+     "h5",
+     "And if the root itself is full, it splits, too. Then there's a new root above it. So the tree gets one level higher."
+    ],
+    [
+     "h6",
+     "Add some rows, and watch the tree grow."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Number five",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. The signs say: one, four, and seven. You're looking for number five. Which sign do you follow?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "The one that says four. It's the last one, that isn't bigger than five."
+    ],
+    [
+     "r2",
+     "Seven would be too far. And with one, you would land on the wrong leaf."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 What a sign knows",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "Does a signpost know, where the row is?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "No. It only knows the next page."
+    ],
+    [
+     "s2",
+     "The address of the row is only written on the leaf."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. A leaf is a page, with a piece of the sorted list."
+    ],
+    [
+     "m2",
+     "Two. A signpost is a number, and a page to go to."
+    ],
+    [
+     "m3",
+     "Three. The root is the page at the top. Every search starts there."
+    ],
+    [
+     "m4",
+     "Four. When a page is full, it splits in two.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "Now you know all the words. In the next one, you'll see how much time that saves.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -10,11 +10,20 @@ import { KokoroTTS } from "kokoro-js";
 const EPISODES = new URL("../src/watch/episodes/", import.meta.url);
 const CACHE = new URL("./.cache/", import.meta.url);
 const VOICE = "af_heart";
-const SPEED = 0.93;
+const SPEED = 0.8; // about 160 words a minute: easy to follow, also when English is your second language
 const RATE = 24000;
-const LEAD = 0.9; // quiet at the start of a scene, while its title is drawn
-const TAIL = 0.9;
-const PAUSE = 0.42;
+const LEAD = 1.1; // quiet at the start of a scene, while its title is drawn
+const TAIL = 1.1;
+const PAUSE = 0.7;
+
+/** How the narrator reads the words that are spelled for the eye. A line's own `say` wins. */
+const SOUNDS = [
+  [/\bids\b/g, "I Ds"], [/\bid\b/g, "I D"], [/\bctid\b/g, "C T I D"], [/\bxmin\b/g, "X min"], [/\bxmax\b/g, "X max"],
+  [/\bSQL\b/g, "S Q L"], [/\bMVCC\b/g, "M V C C"], [/\bWAL\b/g, "wall"], [/\bB-tree\b/g, "B tree"], [/\bHOT\b/g, "hot"],
+  [/\b[Aa]utovacuum\b/g, "auto vacuum"], [/\bVACUUM\b/g, "vacuum"], [/\bFULL\b/g, "full"], [/\bANALYZE\b/g, "analyze"], [/\bEXPLAIN\b/g, "explain"],
+  [/\bseq\b/g, "seek"], [/\bSeq\b/g, "Seek"], [/\b(ada|grace|linus|ken)\b/g, (n) => n[0].toUpperCase() + n.slice(1)],
+];
+const pronounce = (text) => SOUNDS.reduce((t, [from, to]) => t.replace(from, to), text);
 
 mkdirSync(CACHE, { recursive: true });
 let tts;
@@ -53,7 +62,7 @@ for (const id of readdirSync(EPISODES)) {
     quiet(LEAD);
     for (const [line, text, o = {}] of scene.lines) {
       if (timings.lines[line]) throw new Error(`${id}: line "${line}" is used twice`);
-      const audio = await speak(o.say ?? text);
+      const audio = await speak(o.say ?? pronounce(text));
       parts.push(audio);
       timings.lines[line] = [round(t), round(t + audio.length / RATE)];
       t += audio.length / RATE;

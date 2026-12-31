@@ -1,5 +1,5 @@
 import { Arrow, Box, C, Chip, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
-import { Note, Plug, Question, Remember, Words } from "../../parts";
+import { Note, Playground, Plug, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 /** Memory above the line, disk below: the picture every scene in this film shares. */
@@ -87,7 +87,7 @@ export const scenes: Record<string, SceneDraw> = {
         <Stroke d="M 440 364 Q 436 570 441 776" at={c("b2", 0.2)} />
         {[0, 1, 2, 3].map((i) => <Stroke key={i} d={`M 220 ${440 + i * 60} L 400 ${440 + i * 60} M 480 ${440 + i * 60} L 660 ${440 + i * 60}`} color={C.gray} at={c("b2", 0.4) + i * 0.1} />)}
         {[0, 1].map((i) => <Stroke key={i} d={`M 220 ${680 + i * 50} L 400 ${680 + i * 50}`} color={C.lemon} at={c("b4", 0.45) + i * 0.4} />)}
-        <Write x={440} y={850} size={40} anchor="middle" at={c("b2", 0.1)}>the ledger</Write>
+        <Write x={440} y={850} size={40} anchor="middle" at={c("b2", 0.1)}>the big book</Write>
         <Write x={440} y={900} size={34} color={C.gray} anchor="middle" at={c("b2", 0.65)}>complete, but slow</Write>
       </G>
       <G o={[[c("b4"), 0.42], [c("b5"), 1]]}>
@@ -241,6 +241,7 @@ export const scenes: Record<string, SceneDraw> = {
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["“Don't wait for the disk on commit.”", "What can go wrong?"]} answers={[{ at: c("r1"), head: "The last commits can be missing", sub: "after a crash, even though they were “saved”" }, { at: c("r2"), head: "But the table isn't broken", sub: "the notes that survived are in order" }, { at: c("r3"), head: "Page views: fine. Money: no", sub: "the setting is synchronous_commit = off" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Your server writes too much WAL.", "What do you check first?"]} answers={[{ at: c("s1"), head: "How often it checkpoints", sub: "checkpoint_timeout and max_wal_size" }, { at: c("s2"), head: "Each one brings back page copies", sub: "once per page that changes" }, { at: c("s3"), head: "Fewer checkpoints, fewer copies", sub: "but a longer restart after a crash" }]} />,
 
+  play: ({ c }) => <Playground c={c} commands={["UPDATE … WHERE id <= 3;", "BEGIN; … ROLLBACK;", "VACUUM users;"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m6") - 0.2}>

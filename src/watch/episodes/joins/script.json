@@ -21,6 +21,10 @@
      "Which order belongs to whom?"
     ],
     [
+     "o2b",
+     "To put two tables together like this, is called a join."
+    ],
+    [
      "o3",
      "If you compare everybody with everything, that's twenty billion comparisons.",
      {
@@ -36,7 +40,7 @@
    "lines": [
     [
      "i1",
-     "Nobody has time for that. So Postgres knows three smarter ways."
+     "Nobody has time to compare everything. So Postgres knows three smarter ways."
     ],
     [
      "i2",
@@ -56,6 +60,10 @@
     [
      "l1",
      "Way one. The nested loop."
+    ],
+    [
+     "l1b",
+     "A loop is something, that you do again and again. And nested means: one inside of the other."
     ],
     [
      "l2",
@@ -83,6 +91,10 @@
     [
      "h1",
      "Way two. The hash join."
+    ],
+    [
+     "h1b",
+     "A hash is a number, that is calculated from a value. The same value always gives the same number."
     ],
     [
      "h2",
@@ -140,6 +152,10 @@
     [
      "k1",
      "One more thing. All these boxes need memory. How much, is a setting. It's called work mem."
+    ],
+    [
+     "k1b",
+     "Short for work memory. It's the small table, that every worker has for itself."
     ],
     [
      "k2",
@@ -204,6 +220,21 @@
     [
      "b2",
      "The loop would have to read all the orders again. For every single person."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Join the two tables in other ways."
+    ],
+    [
+     "z2",
+     "And try the hash yourself. Which box does your number land in?"
     ]
    ]
   },

@@ -11,7 +11,7 @@ import { withVite } from "./vite.mjs";
 await withVite(async (load) => {
   const { runOn } = await load("/src/engine/run.ts");
   const { pageOf, entriesOf } = await load("/src/watch/page.ts");
-  const { runAndLook } = await load("/src/watch/probe.ts");
+  const { runAndLook, readSigns, rootOf, follow } = await load("/src/watch/probe.ts");
   const { STEPS, BIG, PEOPLE, ORDERS, CROWD, QUERIES } = await load("/src/watch/steps.ts");
   const seed = (await load("/db/seed.sql?raw")).default;
 
@@ -54,6 +54,15 @@ await withVite(async (load) => {
   const trim = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => ["Node Type", "Relation Name", "Index Name", "Plan Rows", "Actual Rows", "Actual Loops", "Shared Hit Blocks", "Shared Read Blocks", "Hash Batches", "Plans", "Total Cost"].includes(k)).map(([k, v]) => [k, k === "Plans" ? v.map(trim) : v]));
   const world = await fresh([...PEOPLE, ...ORDERS]);
   facts.tree = (await look(world, QUERIES.byId, "tree")).tree;
+  // what is written on the three pages of that walk; only the lines around the right one are drawn
+  const id = 137042;
+  const near = (p) => { const i = follow(p.signs, id); const a = Math.max(0, i - 3); return { ...p, count: p.signs.length, signs: p.signs.slice(a, a + 7) }; };
+  const root = await readSigns(world, "people_pkey", await rootOf(world, "people_pkey"));
+  const middle = await readSigns(world, "people_pkey", root.signs[follow(root.signs, id)].blk);
+  const leaf = await readSigns(world, "people_pkey", middle.signs[follow(middle.signs, id)].blk);
+  facts.signs = { root: near(root), middle: near(middle), leaf: near(leaf) };
+  const text = async (sql) => (await world.query(sql)).rows.map((r) => r["QUERY PLAN"]);
+  facts.explain = { byId: await text(`EXPLAIN ${QUERIES.byId}`), byName: await text(`EXPLAIN ${QUERIES.byName}`), ran: await text(`EXPLAIN (ANALYZE, BUFFERS) ${QUERIES.byName}`) };
   facts.plans = {};
   for (const [name, sql] of Object.entries(QUERIES)) facts.plans[name] = trim((await look(world, sql, "plan")).plan);
   const crowd = await fresh(CROWD);

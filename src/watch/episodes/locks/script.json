@@ -39,6 +39,10 @@
      "The answer is a lock. You don't see it. But it's there, in every update that you run."
     ],
     [
+     "i1b",
+     "A lock says: this row is mine, for a moment. Please wait."
+    ],
+    [
      "i2",
      "Today, you'll make somebody wait. You'll find out where a lock is hidden. And you'll build a deadlock."
     ]
@@ -192,6 +196,10 @@
     [
      "a3",
      "So set a short lock timeout. If it doesn't work, try again later."
+    ],
+    [
+     "a4",
+     "A lock timeout is the time, that you're ready to wait."
     ]
    ]
   },
@@ -221,6 +229,25 @@
     [
      "b3",
      "There's a setting that ends such a forgotten transaction, after some time."
+    ],
+    [
+     "b4",
+     "It's called idle in transaction timeout. Idle means: it's open, but it does nothing."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Look for locks."
+    ],
+    [
+     "z2",
+     "There are locks on rows, and locks on whole tables. You can see both."
     ]
    ]
   },

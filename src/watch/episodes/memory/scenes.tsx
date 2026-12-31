@@ -1,5 +1,5 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const Desk = ({ x, y, w, at }: { x: number; y: number; w: number; at: number }) => (
@@ -129,6 +129,7 @@ export const scenes: Record<string, SceneDraw> = {
   q1: ({ c }) => <Question c={c} n={1} of={3} ask="q1" think={5} q={["Give all the memory of the server", "to shared buffers?"]} answers={[{ at: c("r1"), head: "No. Start with a quarter", sub: "shared_buffers = 25% of the memory" }, { at: c("r2"), head: "Others need memory, too", sub: "the operating system, and every sort and join" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={3} ask="q2" think={5} q={["The plan says “read”.", "Was the disk used?"]} answers={[{ at: c("s1"), head: "Not always", sub: "it only means: not on Postgres's desk" }, { at: c("s2"), head: "The system may still have it", sub: "then it comes from memory, too" }]} />,
   q3: ({ c }) => <Question c={c} n={3} of={3} ask="q3" think={5} q={["You read one huge table.", "Is everything else pushed off?"]} answers={[{ at: c("k1"), head: "No, only a small corner is used", sub: "a small ring of pages, used again and again" }, { at: c("k2"), head: "The popular pages can stay", sub: "that's the whole point of it" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["shared_buffers", "pg_buffercache", "CHECKPOINT;"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m5") - 0.2}><Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "Every page has to be on the desk first" }, { at: "m2", text: "Popular pages stay, others leave" }, { at: "m3", text: "Changed, but not written: dirty" }, { at: "m4", text: "First run reads, second run finds" }]} /></G>

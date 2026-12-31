@@ -48,6 +48,10 @@
     [
      "i3",
      "That's what isolation levels are about. And you'll try the two most important ones."
+    ],
+    [
+     "i4",
+     "An isolation level says, how much you notice of the others, while you work."
     ]
    ]
   },
@@ -96,6 +100,10 @@
      "This mode is called read committed. It's what you get, if you don't ask for anything else."
     ],
     [
+     "u2b",
+     "The name says it. You read, what others have committed."
+    ],
+    [
      "u3",
      "You start a transaction, and you read the score of ada. It's ten.",
      {
@@ -120,6 +128,10 @@
     [
      "s2",
      "So you ask for repeatable read. Now, the photo is taken only once. At your first query."
+    ],
+    [
+     "s2b",
+     "The name says it, too. You can repeat your read, and you get the same answer."
     ],
     [
      "s3",
@@ -151,6 +163,10 @@
     [
      "c4",
      "There's also a third mode, called serializable. It even finds problems between different rows."
+    ],
+    [
+     "c4b",
+     "Serializable means: in a series. One after the other."
     ],
     [
      "c5",
@@ -203,6 +219,25 @@
     [
      "b3",
      "Or lock the row, when you read it. With select, for update."
+    ],
+    [
+     "b4",
+     "For update means: I'm going to change this row, so please keep your hands off."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Take some photos of your own."
+    ],
+    [
+     "z2",
+     "And look, which mode you're in."
     ]
    ]
   },

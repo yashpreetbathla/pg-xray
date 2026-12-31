@@ -8,7 +8,7 @@ import { pg_walinspect } from "@electric-sql/pglite/contrib/pg_walinspect";
 import { snapshot } from "@shared/inspect";
 import type { RunResult, Snapshot } from "@shared/types";
 import seedSql from "../../db/seed.sql?raw";
-import { runAndLook, type Extra } from "./probe";
+import { readSigns, rootOf, runAndLook, type Extra, type SignPage } from "./probe";
 
 let booting: Promise<PGlite> | null = null;
 
@@ -34,9 +34,14 @@ export const live = {
     exclusive(async (db) => {
       await db.exec("ROLLBACK").catch(() => {});
       await db.exec("RESET ALL");
+      await db.exec("DISCARD TEMP");
+      await db.exec("DROP TABLE IF EXISTS pets");
       await db.exec(seedSql);
       for (const sql of setup) await db.exec(sql);
       return snapshot(db);
     }),
+  /** one page of an index; without a number, the root */
+  signs: (index: string, blk?: number): Promise<SignPage> => exclusive(async (db) => readSigns(db, index, blk ?? (await rootOf(db, index)))),
+  rowAt: (table: string, blk: number, slot: number): Promise<Record<string, unknown>> => exclusive(async (db) => (await db.query<Record<string, unknown>>(`SELECT * FROM ${table} WHERE ctid = $1::tid`, [`(${blk},${slot})`])).rows[0]),
   run: (sql: string, view: string): Promise<{ result: RunResult; extra: Extra }> => exclusive((db) => runAndLook(db, sql, view)),
 };

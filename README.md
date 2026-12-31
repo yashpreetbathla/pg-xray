@@ -14,7 +14,7 @@ IndexedDB. No server, no install, nothing to configure.
 
 ## Three ways in
 
-- **Learn** (`#learn`) is a course of 12 short hand-drawn films, from "what is a table?" to replication. Each one
+- **Learn** (`#learn`) is a course of 18 short hand-drawn films, from "what is a table?" to replication. Each one
   stops a few times and hands you a real Postgres: guess, run the SQL, and the drawing is redrawn from the actual page.
 - **Journeys** (the front page) follow one statement through Postgres, a step at a time: `INSERT`,
   `SELECT`, `UPDATE`, `DELETE`, `VACUUM`. Made for people who have never looked inside a database. Pull the plug halfway
@@ -31,14 +31,18 @@ to the page reaching disk. Each stop names the Postgres function that reported i
 
 | Level | Lessons |
 |---|---|
-| From zero | What a table really is · How Postgres finds one row |
-| How it works inside | Postgres never changes a row · The note before the change (WAL) · The desk and the shelf (shared buffers) |
-| Many people at once | Two people, one row (locks) · What can you see? (isolation) · When VACUUM can't keep up |
-| Really ahead | How Postgres makes a plan · Three ways to join · Running out of numbers (wraparound) · Sending the notes away (replication) |
+| From zero | The first words (memory, disk, bytes) · What a table really is · How to point at one row (keys) · What is a signpost? · How Postgres finds one row |
+| How it works inside | All of it, or nothing (transactions) · Postgres never changes a row · The note before the change (WAL) · The desk and the shelf (shared buffers) |
+| Many people at once | Who works in there? (processes) · Two people, one row (locks) · What can you see? (isolation) · When VACUUM can't keep up |
+| Really ahead | How to read a plan (EXPLAIN) · How Postgres makes a plan · Three ways to join · Running out of numbers (wraparound) · Sending the notes away (replication) |
 
 | Walk down a real B-tree | See what a checkpoint costs |
 |---|---|
 | ![The four pages Postgres reads to find one person in 200,000](docs/learn-tree.jpg) | ![The same update writes 176 bytes, or almost 6,000 right after a checkpoint](docs/learn-cost.jpg) |
+
+No word is left unexplained: when a new one comes up, its meaning appears under the film, and every underlined word can be
+tapped. All of them are in [one list](https://pg-xray.yashpreetbathla.com/#learn/words). There are more than 200 ready-made
+commands, each with a sentence that says what it asks for.
 
 Nothing in the films is made up: pages, addresses, transaction ids and plans were recorded from a real Postgres. Lessons
 that need two connections or two servers replay a recording, because Postgres in the browser has only one. How they

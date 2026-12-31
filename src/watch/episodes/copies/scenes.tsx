@@ -1,5 +1,5 @@
 import { Arrow, Box, C, Chip, G, Label, Person, Punch, Stroke, Write } from "../../ink";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const Server = ({ x, y, at, name, sub, color = C.bone, rows = [] }: { x: number; y: number; at: number; name: string; sub?: string; color?: string; rows?: { name: string; at: number; color?: string }[] }) => (
@@ -114,6 +114,7 @@ export const scenes: Record<string, SceneDraw> = {
   ),
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["The standby was off for a week.", "Can it catch up?"]} answers={[{ at: c("a1"), head: "Only if the notes are still there", sub: "every single one since then" }, { at: c("a2"), head: "A replication slot keeps them", sub: "but it can fill the disk" }, { at: c("a3"), head: "Give the slot a limit", sub: "max_slot_wal_keep_size" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["Somebody deletes the wrong table.", "Does the standby save you?"]} answers={[{ at: c("b1"), head: "No, it repeats that, too", sub: "a moment later it's gone on both" }, { at: c("b2"), head: "You need a backup, and the notes", sub: "since the backup" }, { at: c("b3"), head: "Repeat, and stop just before", sub: "point-in-time recovery" }]} />,
+  play: ({ c }) => <Playground c={c} commands={["pg_current_wal_lsn()", "pg_walfile_name(…)", "pg_replication_slots"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m5") - 0.2}><Remember c={c} title="Four things to remember" titleAt="m0" items={[{ at: "m1", text: "A standby repeats, and never stops" }, { at: "m2", text: "Read from it, but don't change it" }, { at: "m3", text: "It's a little late, unless you wait" }, { at: "m4", text: "A standby is not a backup" }]} /></G>

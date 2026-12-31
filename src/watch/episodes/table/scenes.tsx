@@ -1,7 +1,7 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
 import { IndexSketch, PageSketch } from "../../PageSketch";
-import { Question, Remember, Words } from "../../parts";
+import { Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const seed = facts.insert.before;
@@ -167,6 +167,7 @@ export const scenes: Record<string, SceneDraw> = {
   q1: ({ c }) => <Question c={c} n={1} of={2} ask="q1" think={5} q={["You ask for one tiny row.", "How much does Postgres read?"]} answers={[{ at: c("r1"), head: "The whole page", sub: "8 kilobytes, even for one row" }, { at: c("r2"), head: "Or nothing from the disk", sub: "if the page is already in memory" }]} />,
   q2: ({ c }) => <Question c={c} n={2} of={2} ask="q2" think={5} q={["The page is full. You add one more row.", "What happens?"]} answers={[{ at: c("s1"), head: "Another page with room", sub: "Postgres keeps a map of free space" }, { at: c("s2"), head: "Or a new page", sub: "the file grows by 8 kilobytes" }]} />,
 
+  play: ({ c }) => <Playground c={c} commands={["CREATE TABLE pets (…);", "SELECT upper(name) …", "INSERT INTO users …"]} />,
   remember: ({ c }) => (
     <>
       <G out={c("m5") - 0.2}>
@@ -174,8 +175,8 @@ export const scenes: Record<string, SceneDraw> = {
       </G>
       <G at={c("m5")}>
         <Person x={620} y={420} s={1} hair="bun" mood="smile" at={c("m5")} />
-<Label x={900} y={430} w={480} h={150} size={60} color={C.lemon} at={c("m5", 0.1)}>1 in 200,000</Label>
-        <Write x={1140} y={670} size={40} color={C.gray} anchor="middle" at={c("m5", 0.55)}>with only a few jumps</Write>
+        <Label x={900} y={430} w={480} h={150} size={60} color={C.lemon} at={c("m5", 0.5)}>ada, or ada?</Label>
+        <Write x={1140} y={670} size={40} color={C.gray} anchor="middle" at={c("m5", 0.55)}>how do you point at one row?</Write>
       </G>
     </>
   ),

@@ -1,0 +1,213 @@
+{
+ "nav": [
+  "WORKER",
+  "HELPERS",
+  "KITCHEN",
+  "PRACTISE"
+ ],
+ "scenes": [
+  {
+   "id": "open",
+   "title": "A full restaurant",
+   "nav": null,
+   "lines": [
+    [
+     "o1",
+     "A small restaurant. One cook, and one guest. That's easy."
+    ],
+    [
+     "o2",
+     "But then, a hundred guests come in. All at once."
+    ],
+    [
+     "o3",
+     "Who takes the orders? Who cooks? And who washes the dishes?",
+     {
+      "pause": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "title",
+   "title": "Introduction",
+   "nav": null,
+   "lines": [
+    [
+     "i1",
+     "Postgres is like that restaurant. It isn't one single worker. It's a whole team."
+    ],
+    [
+     "i2",
+     "And you should know them. Because from now on, many of them work at the same time."
+    ]
+   ]
+  },
+  {
+   "id": "worker",
+   "title": "One call, one worker",
+   "nav": "WORKER",
+   "lines": [
+    [
+     "a1",
+     "You want to talk to Postgres. So your app calls. You know the word: it opens a connection."
+    ],
+    [
+     "a2",
+     "And somebody picks up. A worker, only for you. For as long as the call lasts."
+    ],
+    [
+     "a3",
+     "This worker is a process. A process is a program, that is running right now."
+    ],
+    [
+     "a4",
+     "And because it works behind the counter, it's called a backend."
+    ],
+    [
+     "a5",
+     "Somebody else calls? Then they get a worker of their own."
+    ],
+    [
+     "a6",
+     "Every worker has a number. So let's ask for it. From two connections."
+    ]
+   ]
+  },
+  {
+   "id": "helpers",
+   "title": "The helpers",
+   "nav": "HELPERS",
+   "lines": [
+    [
+     "b1",
+     "And then, there are the helpers. You never talk to them. But they're always there."
+    ],
+    [
+     "b2",
+     "The WAL writer brings the notes to the disk."
+    ],
+    [
+     "b3",
+     "The checkpointer brings all the changed pages to the disk. Every few minutes."
+    ],
+    [
+     "b4",
+     "The background writer does a little bit of that, all the time."
+    ],
+    [
+     "b5",
+     "And the autovacuum launcher sends out a cleaner, when there are too many old rows."
+    ],
+    [
+     "b6",
+     "This is the whole team of a real server. Have a look."
+    ]
+   ]
+  },
+  {
+   "id": "kitchen",
+   "title": "The kitchen",
+   "nav": "KITCHEN",
+   "lines": [
+    [
+     "c1",
+     "They all work in the same kitchen. That's the shared memory. Shared means, that everybody can use it."
+    ],
+    [
+     "c2",
+     "In there, you find the pages that somebody needs right now. That part is called shared buffers. A buffer is a spot, for one page."
+    ],
+    [
+     "c3",
+     "But every worker also has a small table of its own. For sorting, for example."
+    ],
+    [
+     "c4",
+     "And that's why too many connections are a problem. Everybody needs a worker. And every worker needs space."
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "title": "Q1 Five hundred calls",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q1",
+     "Two questions. Your app opens five hundred connections. Is that a good idea?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "r1",
+     "Usually not. That's five hundred workers. But a server can only do a few things at the very same time."
+    ],
+    [
+     "r2",
+     "So people put a pooler in between. It lets many guests share a few workers."
+    ]
+   ]
+  },
+  {
+   "id": "q2",
+   "title": "Q2 One worker crashes",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "q2",
+     "One worker crashes. What happens to all the others?",
+     {
+      "think": 5
+     }
+    ],
+    [
+     "s1",
+     "Postgres sends everybody home, and starts again. Just to be safe."
+    ],
+    [
+     "s2",
+     "Because the one that crashed, may have left a mess in the kitchen. But what was committed, is still there."
+    ]
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Four things to remember",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "m0",
+     "Let's finish, with four things to remember."
+    ],
+    [
+     "m1",
+     "One. One connection, one worker."
+    ],
+    [
+     "m2",
+     "Two. A worker is a process. It's called a backend."
+    ],
+    [
+     "m3",
+     "Three. The helpers write, and clean up."
+    ],
+    [
+     "m4",
+     "Four. Everybody shares the same memory.",
+     {
+      "pause": 1
+     }
+    ],
+    [
+     "m5",
+     "And now, two of these workers want the same row. At the same moment. That's the next one.",
+     {
+      "pause": 1.4
+     }
+    ]
+   ]
+  }
+ ]
+}

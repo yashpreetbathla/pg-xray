@@ -1,7 +1,7 @@
 import { Arrow, Box, C, G, Label, Person, Punch, Stroke, Title, Write } from "../../ink";
 import { facts } from "../../facts";
 import { IndexSketch, PageSketch } from "../../PageSketch";
-import { NumberedList, Question, Remember, Words } from "../../parts";
+import { NumberedList, Playground, Question, Remember, Words } from "../../parts";
 import type { SceneDraw } from "../../types";
 
 const { hot, vacuum } = facts;
@@ -183,5 +183,6 @@ export const scenes: Record<string, SceneDraw> = {
   q2: ({ c }) => <Question c={c} n={2} of={3} ask="q2" think={5} q={["You index score, and it changes all day.", "What did you just lose?"]} answers={[{ at: c("s1"), head: "HOT", sub: "score is an indexed column now" }, { at: c("s2"), head: "Every update writes to every index", sub: "not only to the new one" }, { at: c("s3"), head: "Faster to read, slower to write", sub: "an index is never free" }]} />,
   q3: ({ c }) => <Question c={c} n={3} of={3} ask="q3" think={5} q={["A report from yesterday still runs.", "Why does the table grow?"]} answers={[{ at: c("k1"), head: "Can anybody still see this?", sub: "the one question VACUUM asks" }, { at: c("k2"), head: "Yes: the report", sub: "it needs the rows from yesterday" }, { at: c("k3"), head: "So nothing newer is cleaned", sub: "one old query holds back the whole table" }]} />,
 
+  play: ({ c }) => <Playground c={c} commands={["UPDATE users SET name = …", "DELETE FROM users …", "VACUUM FULL users;"]} />,
   remember: ({ c }) => <Remember c={c} title="Five things to remember" titleAt="m0" items={[{ at: "m1", text: "An update writes a new copy" }, { at: "m2", text: "xmin: who wrote it. xmax: who replaced it" }, { at: "m3", text: "Readers don't wait for writers" }, { at: "m4", text: "Same page, no indexed column: HOT" }, { at: "m5", text: "Old copies stay until VACUUM comes" }]} />,
 };

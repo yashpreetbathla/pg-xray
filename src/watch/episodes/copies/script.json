@@ -145,6 +145,10 @@
      "So Postgres can read its own notes, and translate them back into rows. This is called logical decoding."
     ],
     [
+     "c3b",
+     "Decoding means: translating it back, into something that you can read."
+    ],
+    [
      "c4",
      "That's how your changes can flow into a newer version of Postgres. Or into a completely different system."
     ],
@@ -172,7 +176,7 @@
     ],
     [
      "a2",
-     "A replication slot makes sure of that. But then, the notes pile up. Until the disk is full."
+     "A replication slot makes sure of that. It's a bookmark: the other server has read up to here. But then, the notes pile up. Until the disk is full."
     ],
     [
      "a3",
@@ -198,11 +202,26 @@
     ],
     [
      "b2",
-     "For that, you need a backup. And all the notes since then."
+     "For that, you need a backup. That's a copy from an earlier day. And all the notes since then."
     ],
     [
      "b3",
      "Then you can repeat them, and stop one minute before the mistake."
+    ]
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play with it",
+   "nav": "PRACTISE",
+   "lines": [
+    [
+     "z1",
+     "Before we finish, take your time. Follow the notebook, while it grows."
+    ],
+    [
+     "z2",
+     "Every place in it has an address. And you can measure, how much you've written."
     ]
    ]
   },
